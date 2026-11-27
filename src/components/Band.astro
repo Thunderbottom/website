@@ -1,0 +1,38 @@
+---
+import Link from "@components/Link.astro";
+
+interface Props {
+  title: string | number;
+  count?: number;
+  href?: string;
+  link?: string;
+  class?: string;
+}
+
+const { title, count, href, link = "All", class: className } = Astro.props;
+---
+
+<section class:list={["band", className]}>
+  <div class="band-label">
+    <h2>
+      {title}
+      {count !== undefined && (
+        <span class="count">
+          <span aria-hidden="true">{String(count).padStart(2, "0")}</span>
+          <span class="sr-only">({count})</span>
+        </span>
+      )}
+    </h2>
+    {href && (
+      <Link href={href}>
+        {`${link} `}
+        <span class="arrow" aria-hidden="true">
+          →
+        </span>
+      </Link>
+    )}
+  </div>
+  <div class="band-body">
+    <slot />
+  </div>
+</section>

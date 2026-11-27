@@ -36,15 +36,16 @@ const count = `${photos.length} ${photos.length === 1 ? "photo" : "photos"}`;
   title={`${name} photos`}
   description={`${count} shot with the ${name}.`}
 >
-  <Container class="stack stack-md">
-    <BackToPrev href="/photography">{PHOTOGRAPHY.TITLE}</BackToPrev>
-    <div class="page-head">
-      <h1 class="title">{name}</h1>
-      <p class="label sub">{kind}, {count}</p>
+  <Container class="stack stack-lg">
+    <div class="stack stack-md">
+      <BackToPrev href="/photography">{PHOTOGRAPHY.TITLE}</BackToPrev>
+      <div class="page-head">
+        <h1 class="title">{name}</h1>
+        <p class="label sub">
+          {kind}, {count}
+        </p>
+      </div>
     </div>
-  </Container>
-
-  <Container wide>
     <PhotoGrid photos={photos} />
   </Container>
 </PageLayout>

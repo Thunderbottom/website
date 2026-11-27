@@ -7,15 +7,15 @@ import FormattedDate from "@components/FormattedDate.astro";
 import BackToPrev from "@components/BackToPrev.astro";
 import Message from "@components/Message.astro";
 import Sidenote from "@components/Sidenote.astro";
+import Chart from "@components/Chart.astro";
 import TableOfContents from "@components/TableOfContents.astro";
-import Link from "@components/Link.astro";
 import {
   parseTags,
   tagToSlug,
   getBodyReadingTime,
   sortByDateDesc,
 } from "@lib/utils";
-import { SITE } from "@lib/config";
+import { BLOG, SITE } from "@lib/config";
 
 const coverImages = import.meta.glob<{ default: ImageMetadata }>(
   "/src/content/blog/images/*.{jpg,jpeg,png,webp,avif}",
@@ -80,7 +80,7 @@ const jsonLd: Record<string, unknown> = {
   },
 };
 
-const components = { Message, Sidenote };
+const components = { Message, Sidenote, Chart };
 ---
 
 <PageLayout
@@ -90,107 +90,98 @@ const components = { Message, Sidenote };
   progress
   jsonLd={jsonLd}
 >
-  <div class="post-layout">
+  <div class="wrap post-layout">
     <aside class="post-toc-side" aria-label="Table of contents">
       <div class="post-toc-sticky">
-        {
-          hasToc && (
-            <TableOfContents headings={tocHeadings} defaultOpen={true} />
-          )
-        }
+        {hasToc && (
+          <TableOfContents headings={tocHeadings} defaultOpen={true} />
+        )}
       </div>
     </aside>
 
-    <div class="post-main stack">
-      <BackToPrev href="/blog">Back to Blog</BackToPrev>
+    <div class="post-main">
+      <BackToPrev href="/blog">{BLOG.TITLE}</BackToPrev>
 
-      <header>
-        <div class="post-meta">
+      <header class="post-head">
+        <p class="eyebrow">
           <FormattedDate date={entry.data.date} />
           <span>{readingTime}</span>
-          {
-            entry.data.last_modified_at && (
-              <span>
-                updated <FormattedDate date={entry.data.last_modified_at} />
-              </span>
-            )
-          }
-        </div>
-        <h1 class="title" style="margin-top: 0.75rem">{entry.data.title}</h1>
+          {entry.data.last_modified_at && (
+            <span>
+              updated <FormattedDate date={entry.data.last_modified_at} />
+            </span>
+          )}
+        </p>
+        <h1 class="title">{entry.data.title}</h1>
         {description && <p class="post-desc">{description}</p>}
       </header>
 
-      {
-        cover && (
-          <figure class="post-cover">
-            <img
-              src={cover.src}
-              width={cover.attributes.width}
-              height={cover.attributes.height}
-              alt={entry.data.coverAlt ?? ""}
-              decoding="async"
-              fetchpriority="high"
-            />
-            {entry.data.coverCaption && (
-              <figcaption>{entry.data.coverCaption}</figcaption>
-            )}
-          </figure>
-        )
-      }
+      {cover && (
+        <figure class="post-cover">
+          <img
+            src={cover.src}
+            width={cover.attributes.width}
+            height={cover.attributes.height}
+            alt={entry.data.coverAlt ?? ""}
+            decoding="async"
+            fetchpriority="high"
+          />
+          {entry.data.coverCaption && (
+            <figcaption>{entry.data.coverCaption}</figcaption>
+          )}
+        </figure>
+      )}
 
-      {
-        hasToc && (
-          <div class="post-toc-inline">
-            <TableOfContents headings={tocHeadings} defaultOpen={false} />
-          </div>
-        )
-      }
+      {hasToc && (
+        <div class="post-toc-inline">
+          <TableOfContents headings={tocHeadings} defaultOpen={false} />
+        </div>
+      )}
 
       <article class="prose">
         <Content components={components} />
       </article>
 
-      {
-        tags.length > 0 && (
-          <div class="tag-list post-tags-end">
-            {tags.map((tag) => (
-              <a href={`/tags/${tagToSlug(tag)}/`} class="tag-link">
-                {tag}
-              </a>
-            ))}
-          </div>
-        )
-      }
+      {tags.length > 0 && (
+        <div class="tag-list post-tags-end">
+          {tags.map((tag) => (
+            <a href={`/tags/${tagToSlug(tag)}/`} class="tag-link">
+              {tag}
+            </a>
+          ))}
+        </div>
+      )}
 
-      {
-        (newer || older) && (
-          <nav class="post-nav" aria-label="More posts">
-            {older ? (
-              <a href={`/blog/${older.id}/`} rel="prev">
-                <span class="post-nav-label">← Older</span>
-                <span class="post-nav-title">{older.data.title}</span>
-              </a>
-            ) : (
-              <span />
-            )}
-            {newer && (
-              <a href={`/blog/${newer.id}/`} rel="next" class="next">
-                <span class="post-nav-label">Newer →</span>
-                <span class="post-nav-title">{newer.data.title}</span>
-              </a>
-            )}
-          </nav>
-        )
-      }
-
-      <p class="post-end">
-        Questions or comments? <Link href={`mailto:${SITE.EMAIL}`} underline
-          >Email me.</Link
+      <p class="post-reply">
+        Thoughts on this?{" "}
+        <a
+          class="link-underline"
+          href={`mailto:${SITE.EMAIL}?subject=${encodeURIComponent(`Re: ${entry.data.title}`)}`}
         >
+          Reply by email
+        </a>
+        .
       </p>
-    </div>
 
-    <div aria-hidden="true"></div>
+      {(newer || older) && (
+        <nav class="post-nav" aria-label="More posts">
+          {older ? (
+            <a href={`/blog/${older.id}/`} rel="prev">
+              <span class="post-nav-label">← Older</span>
+              <span class="post-nav-title">{older.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )}
+          {newer && (
+            <a href={`/blog/${newer.id}/`} rel="next" class="next">
+              <span class="post-nav-label">Newer →</span>
+              <span class="post-nav-title">{newer.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )}
+    </div>
   </div>
 </PageLayout>
 

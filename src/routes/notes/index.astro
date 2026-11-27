@@ -5,7 +5,7 @@ import PageHeader from "@components/PageHeader.astro";
 import WritingList from "@components/WritingList.astro";
 import WritingTabs from "@components/WritingTabs.astro";
 import Link from "@components/Link.astro";
-import { NOTES } from "@lib/config";
+import { NOTES, WRITING_HOME } from "@lib/config";
 import { getNotes, getPosts } from "@lib/writing";
 import { FEATURES } from "@site";
 
@@ -23,21 +23,27 @@ const counts = {
       <div class="head-row">
         <PageHeader title={NOTES.TITLE} description={NOTES.DESCRIPTION} />
         <div class="head-links">
-          <Link href="/notes/rss.xml">RSS</Link>
-          <Link href="/tags">Tags <span class="arrow">→</span></Link>
+          {notes.length > 0 && <Link href="/notes/rss.xml">RSS</Link>}
+          <Link href="/tags">
+            Tags <span class="arrow">→</span>
+          </Link>
         </div>
       </div>
-      {
-        FEATURES.blog && FEATURES.notes && (
-          <WritingTabs current="notes" counts={counts} />
-        )
-      }
+      {FEATURES.blog && FEATURES.notes && (
+        <WritingTabs current="notes" counts={counts} />
+      )}
     </div>
 
     <WritingList
       items={notes.map((entry) => ({ kind: "note" as const, entry }))}
-      unit="note"
       empty="No notes yet."
     />
+    {notes.length === 0 && posts.length > 0 && (
+      <p class="label">
+        <Link href={WRITING_HOME!} underline>
+          Browse writing instead
+        </Link>
+      </p>
+    )}
   </Container>
 </PageLayout>

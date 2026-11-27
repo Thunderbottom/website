@@ -22,60 +22,58 @@ for (const h of headings) {
 }
 ---
 
-{
-  headings.length > 0 && (
-    <details open={defaultOpen}>
-      <summary class="toc-summary">
-        <span>on this page</span>
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          width="10"
-          height="10"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          class="toc-chevron"
-          aria-hidden="true"
-        >
-          <path d="m6 9 6 6 6-6" />
-        </svg>
-      </summary>
-      <nav aria-label="Table of contents">
-        <ul class="toc-list" role="list">
-          {groups.map((group) => (
-            <li data-group>
-              <a
-                href={`#${group.slug}`}
-                class="toc-link"
-                data-heading={group.slug}
-              >
-                {group.text}
-              </a>
-              {group.children.length > 0 && (
-                <ul class="toc-sub" role="list">
-                  {group.children.map((child) => (
-                    <li>
-                      <a
-                        href={`#${child.slug}`}
-                        class="toc-link sub"
-                        data-heading={child.slug}
-                      >
-                        {child.text}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </details>
-  )
-}
+{headings.length > 0 && (
+  <details open={defaultOpen}>
+    <summary class="toc-summary">
+      <span>on this page</span>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="10"
+        height="10"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="toc-chevron"
+        aria-hidden="true"
+      >
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </summary>
+    <nav aria-label="Table of contents">
+      <ul class="toc-list" role="list">
+        {groups.map((group) => (
+          <li data-group>
+            <a
+              href={`#${group.slug}`}
+              class="toc-link"
+              data-heading={group.slug}
+            >
+              {group.text}
+            </a>
+            {group.children.length > 0 && (
+              <ul class="toc-sub" role="list">
+                {group.children.map((child) => (
+                  <li>
+                    <a
+                      href={`#${child.slug}`}
+                      class="toc-link sub"
+                      data-heading={child.slug}
+                    >
+                      {child.text}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </details>
+)}
 
 <script>
   // Scroll-spy.
@@ -103,14 +101,14 @@ for (const h of headings) {
       .filter((el): el is HTMLElement => el !== null);
     if (!headings.length) return;
 
-    // Opt in to progressive disclosure: without JS every entry stays visible.
-    lists.forEach((l) => l.classList.add("toc-js"));
-
     let current = "";
 
     function readingLine(): number {
       const vh = window.innerHeight;
-      const line = Math.max(MIN_LINE, vh * 0.3);
+      const headerBottom =
+        document.querySelector(".site-header")?.getBoundingClientRect()
+          .bottom ?? 0;
+      const line = Math.max(MIN_LINE, headerBottom + 16, vh * 0.3);
       const root = document.documentElement;
       if (root.scrollHeight <= vh) return line;
       const remaining = root.scrollHeight - vh - window.scrollY;
@@ -137,14 +135,10 @@ for (const h of headings) {
         if (on) link.setAttribute("aria-current", "location");
         else link.removeAttribute("aria-current");
       }
-      // Open the group (h2 plus its h3s) that holds the active entry.
+      // All destinations stay discoverable, independently of scroll-spy.
       for (const list of lists) {
-        list.querySelectorAll<HTMLElement>("li[data-group]").forEach((li) => {
-          li.toggleAttribute(
-            "data-open",
-            !!li.querySelector(`[data-heading="${CSS.escape(id)}"]`),
-          );
-        });
+        // Don't move the rail while someone is navigating it with a keyboard.
+        if (list.contains(document.activeElement)) continue;
         // Keep the active entry visible inside the scrollable rail.
         const rail = list.closest<HTMLElement>(".post-toc-sticky");
         const link = list.querySelector<HTMLElement>(".toc-active");

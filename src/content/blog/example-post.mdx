@@ -59,3 +59,42 @@ A sidenote sits in the margin on wide screens and opens on tap on a phone.<Siden
 const greeting = "hello";
 console.log(greeting); // line 2 is highlighted
 ```
+
+## Charts
+
+Bars by default. Values print above each bar; `display` replaces a value's
+label, and `note` adds a callout above a bar.
+
+<Chart
+  title="Requests served per day"
+  series="Requests"
+  source="Example data"
+  data={[
+    { label: "Mon", value: 1200 },
+    { label: "Tue", value: 1850 },
+    { label: "Wed", value: 900, note: "Deploy freeze" },
+    { label: "Thu", value: 2100 },
+    { label: "Fri", value: 2400 },
+  ]}
+/>
+
+`type="line"` draws a line with a readout that follows the pointer or the
+arrow keys. `unit` is appended to every number and `max` fixes the top of the
+scale.
+
+<Chart
+  type="line"
+  title="Build time over a release cycle"
+  unit=" s"
+  series="Median build time"
+  data={[
+    { label: "Week 1", value: 182 },
+    { label: "Week 2", value: 176 },
+    { label: "Week 3", value: 141 },
+    { label: "Week 4", value: 150 },
+    { label: "Week 5", value: 98 },
+    { label: "Week 6", value: 92 },
+    { label: "Week 7", value: 71 },
+    { label: "Week 8", value: 64 },
+  ]}
+/>

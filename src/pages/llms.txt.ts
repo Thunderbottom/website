@@ -20,7 +20,7 @@ export const GET: APIRoute = async () => {
   const sections = [
     line("Home", "/", "Introduction and recent writing"),
     FEATURES.blog && line(PAGES.blog.TITLE, "/blog/", PAGES.blog.DESCRIPTION),
-    FEATURES.notes &&
+    notes.length > 0 &&
       line(PAGES.notes.TITLE, "/notes/", PAGES.notes.DESCRIPTION),
     FEATURES.photography &&
       line(
@@ -31,8 +31,8 @@ export const GET: APIRoute = async () => {
     FEATURES.projects &&
       line(PAGES.projects.TITLE, "/projects/", PAGES.projects.DESCRIPTION),
     FEATURES.now && line(PAGES.now.TITLE, "/now/", PAGES.now.DESCRIPTION),
-    FEATURES.blog && line("RSS feed", "/rss.xml", "Posts"),
-    FEATURES.notes && line("Notes feed", "/notes/rss.xml", "Notes"),
+    posts.length > 0 && line("RSS feed", "/rss.xml", "Posts"),
+    notes.length > 0 && line("Notes feed", "/notes/rss.xml", "Notes"),
     line("Sitemap", "/sitemap-index.xml", "Every page on the site"),
   ].filter(Boolean);
 

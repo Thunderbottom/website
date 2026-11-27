@@ -8,7 +8,13 @@
 
 stdenvNoCC.mkDerivation {
   pname = "maych-in-node-modules";
-  inherit version src;
+  inherit version;
+  # Dependencies must not inherit local build/content caches from the site.
+  # Only the manifest and lockfile are inputs to this fixed-output install.
+  src = lib.cleanSourceWith {
+    inherit src;
+    filter = path: _type: builtins.elem (baseNameOf path) [ "package.json" "bun.lock" ];
+  };
 
   nativeBuildInputs = [ bun ];
 
@@ -40,7 +46,7 @@ stdenvNoCC.mkDerivation {
     runHook postInstall
   '';
 
-  outputHash = "sha256-9tRYsVI1e2Hd1p80pUc+J4AL7CDg2gGyflgXITWs4Fg=";
+  outputHash = "sha256-v4z+yggBzmIV02JWaYajE6T4nWHnXGEjQ4CMx1N+TbM=";
   outputHashAlgo = "sha256";
   outputHashMode = "recursive";
 }

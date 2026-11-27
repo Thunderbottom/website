@@ -36,5 +36,17 @@ jobs:
       - name: Formatting
         run: bun run format:check
 
+      - name: Types
+        run: bun run check
+
       - name: Build
         run: bun run build:prod
+
+      - name: Install test browser
+        run: bunx playwright install --with-deps chromium
+
+      - name: Browser regressions
+        run: bun run test:e2e
+
+      - name: Template feature matrix
+        run: bun run test:template

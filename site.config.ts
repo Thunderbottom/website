@@ -1,19 +1,11 @@
-/**
- * Everything personal about the site that isn't a piece of content: who it's
- * for, what it's called, where it lives, how it looks, what's switched on.
- * It's plain data, so it can be read from anywhere (the pages, the build
- * config, the OG image generator).
- *
- * Your writing, photos, projects, resume and homepage text live in
- * src/content/, not here.
- */
+// Configure the site here. Page content and homepage text live in src/content/.
 
 export const SITE = {
   /** Shown in the header's tab title, the footer, feeds and share images. */
   NAME: "Chinmay D. Pai",
   /** Public contact address, linked from the footer and the resume. */
   EMAIL: "chinmaydpai@gmail.com",
-  /** The address the site is served from, with no trailing slash. */
+  /** Production URL, without a trailing slash. Used in feeds, the sitemap and canonical links. */
   URL: "https://maych.in",
   /** Shown on share images and as the home link in the header. */
   DOMAIN: "maych.in",
@@ -21,10 +13,18 @@ export const SITE = {
   DESCRIPTION: "Notes from the intersection of tech and life",
   /** Language of the site's text: <html lang>, feeds. A BCP 47 tag. */
   LANG: "en",
-  /** How many pieces of writing the homepage shows (latest post + rows). */
+  /** Number of recent posts and notes on the homepage. Set to 0 to hide Writing. */
   NUM_POSTS_ON_HOMEPAGE: 3,
-  /** How many projects the homepage shows. */
-  NUM_PROJECTS_ON_HOMEPAGE: 3,
+  /** Number of homepage projects. Set to 0 to hide Projects. */
+  NUM_PROJECTS_ON_HOMEPAGE: 4,
+  /** Photo entry IDs (MDX filenames without the extension), in display order. Recent photos fill any gaps. */
+  HOMEPAGE_PHOTOS: [
+    "2024-03-18-mount-fuji",
+    "2025-05-08-habitat-mountains",
+    "2025-05-18-chelsea-therapup",
+  ] as string[],
+  /** Number of uncropped photos in the homepage strip, from 0 (hidden) to 3. */
+  NUM_PHOTOS_ON_HOMEPAGE: 3,
 };
 
 /** Each page's heading and the sentence under it (also its search snippet). */
@@ -64,9 +64,9 @@ export const SOCIALS: { name: string; href: string }[] = [
   { name: "Email", href: `mailto:${SITE.EMAIL}` },
 ];
 
-/** One colour palette. Every colour on the site comes from these. */
+/** Palette tokens for pages and share images. */
 export interface Palette {
-  /** The page. */
+  /** Page background. */
   bg: string;
   /** Code blocks, wells, the image-loading background. */
   bgSunk: string;
@@ -86,60 +86,45 @@ export interface Palette {
   accent: string;
   /** Text on a filled accent. */
   accentInk: string;
-  /** Hover wash. */
-  hover: string;
 }
 
+// Set both palettes. Check contrast for text, links, and controls in each theme.
 export const THEME: { light: Palette; dark: Palette } = {
   light: {
     bg: "#fbfbf9",
-    bgSunk: "#f4f4f1",
-    ink: "#151514",
-    ink2: "#3f3f3c",
-    ink3: "#5f5f5a",
-    rule: "#e4e4e0",
-    ruleStrong: "#c9c9c3",
-    control: "#80807a",
-    accent: "#c42b1c",
+    bgSunk: "#f1f1ee",
+    ink: "#1b1b22",
+    ink2: "#44444e",
+    ink3: "#686872",
+    rule: "#e4e4e2",
+    ruleStrong: "#cbcbcc",
+    control: "#8b8b94",
+    accent: "#a8410f",
     accentInk: "#ffffff",
-    hover: "rgba(0, 0, 0, 0.04)",
   },
   dark: {
-    bg: "#121211",
-    bgSunk: "#1a1a18",
-    ink: "#e9e7e2",
-    ink2: "#b9b7b1",
-    ink3: "#a09e98",
-    rule: "#2a2a28",
-    ruleStrong: "#3c3c39",
-    control: "#75746e",
-    accent: "#ea7664",
-    accentInk: "#121211",
-    hover: "rgba(255, 255, 255, 0.05)",
+    bg: "#15151c",
+    bgSunk: "#1d1d26",
+    ink: "#ecebe6",
+    ink2: "#bcbcc4",
+    ink3: "#9c9ca7",
+    rule: "#2a2a34",
+    ruleStrong: "#3e3e4a",
+    control: "#77777f",
+    accent: "#f0864c",
+    accentInk: "#15151c",
   },
 };
 
 /**
- * Switch sections on or off. A section that is off is not built at all: no
- * pages, no nav link, no footer link, no feed, no sitemap entry, no share
- * image.
- *
- *  blog         /blog, its posts, and the /rss.xml feed
- *  notes        /notes, its notes, and the /notes/rss.xml feed
- *  photography  /photography, a page per photo, camera and lens filters
- *  projects     /projects
- *  now          /now, and the "Now" block on the homepage
- *  resume       /resume (hidden from search engines), linked from the footer
- *
- * With both blog and notes on, there is also a combined /writing page and the
- * nav says "Writing". With only one, the nav links straight to it. Tag pages
- * exist while either is on.
+ * Set a section to false to omit its routes, links, feeds, and share images.
+ * When both blog and notes are enabled, /writing combines them. Tags require either one.
  */
 export const FEATURES = {
-  blog: true,
-  notes: true,
-  photography: true,
+  blog: true, // /blog and /rss.xml
+  notes: true, // /notes and /notes/rss.xml
+  photography: true, // /photography, photo pages, and camera/lens filters
   projects: true,
-  now: true,
-  resume: true,
+  now: true, // /now and the homepage Now section
+  resume: true, // /resume; linked from the footer, not indexed by search engines
 };

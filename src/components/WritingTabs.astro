@@ -12,9 +12,9 @@ const tabs = [
 ] as const;
 ---
 
-<nav class="tag-list" aria-label="Kinds of writing">
-  {
-    tabs.map((tab) => (
+{counts.blog > 0 && counts.notes > 0 && (
+  <nav class="tag-list" aria-label="Kinds of writing">
+    {tabs.map((tab) => (
       <a
         href={tab.href}
         class="tag-link"
@@ -22,6 +22,6 @@ const tabs = [
       >
         {tab.label} <span>{tab.count}</span>
       </a>
-    ))
-  }
-</nav>
+    ))}
+  </nav>
+)}

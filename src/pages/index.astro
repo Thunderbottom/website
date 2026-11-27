@@ -2,48 +2,81 @@
 import { getEntry, render } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
+import Band from "@components/Band.astro";
 import WritingList from "@components/WritingList.astro";
-import ProjectCard from "@components/ProjectCard.astro";
+import PhotoCard from "@components/PhotoCard.astro";
 import InlineText from "@components/InlineText.astro";
 import MarkdownLink from "@components/MarkdownLink.astro";
-import Link from "@components/Link.astro";
-import { SITE, SOCIALS, WRITING_HOME, formatDate } from "@lib/config";
+import {
+  SITE,
+  SOCIALS,
+  WRITING_HOME,
+  formatDate,
+  calendarYear,
+} from "@lib/config";
 import { FEATURES } from "@site";
 import { getProjects } from "@lib/projects";
-import { getWriting } from "@lib/writing";
+import {
+  getAllPhotos,
+  getHomepagePhotos,
+  photoCaption,
+} from "@lib/photo-utils";
+import { getBodyReadingTime } from "@lib/utils";
+import { getWriting, itemHref, noteHeadline, noteExcerpt } from "@lib/writing";
 
-// The introduction is src/content/pages/home.md.
 const home = await getEntry("pages", "home");
 const { Content } = home ? await render(home) : { Content: null };
 
-// The featured slot is always the latest long-form post; the rows under it are
-// the newest writing of any kind (so a short note can show up here too).
-const writing = await getWriting();
-const featuredItem = writing.find((item) => item.kind === "post");
-const featured = featuredItem?.entry;
-const rest = writing
-  .filter((item) => item !== featuredItem)
-  .slice(0, SITE.NUM_POSTS_ON_HOMEPAGE - (featured ? 1 : 0));
-const writingLink =
-  WRITING_HOME === "/writing"
-    ? "All Writing"
-    : WRITING_HOME === "/notes"
-      ? "All Notes"
-      : "All Posts";
+const headline = home?.data.headline ?? SITE.NAME;
+const byline = [home?.data.headline ? SITE.NAME : undefined]
+  .concat(home?.data.tagline?.split(/\s*,\s*/) ?? [])
+  .filter(Boolean) as string[];
 
-const recentProjects = (await getProjects()).slice(
+const allWriting = await getWriting();
+const writing = allWriting.slice(0, Math.max(0, SITE.NUM_POSTS_ON_HOMEPAGE));
+const [featured, ...rest] = writing;
+const featuredTitle =
+  featured?.kind === "post"
+    ? featured.entry.data.title
+    : featured
+      ? noteHeadline(featured.entry)
+      : "";
+const featuredDescription =
+  featured?.kind === "post"
+    ? featured.entry.data.description || featured.entry.data.summary
+    : featured
+      ? noteExcerpt(featured.entry.body, 160)
+      : "";
+const writingLink =
+  WRITING_HOME === "/notes"
+    ? "All notes"
+    : WRITING_HOME === "/blog"
+      ? "All posts"
+      : "All writing";
+
+const allProjects = await getProjects();
+const projects = allProjects.slice(
   0,
-  SITE.NUM_PROJECTS_ON_HOMEPAGE,
+  Math.max(0, SITE.NUM_PROJECTS_ON_HOMEPAGE),
 );
 
-// "Now": the first item of each section that has one.
+const allPhotos = FEATURES.photography ? await getAllPhotos() : [];
+const photos = FEATURES.photography ? await getHomepagePhotos() : [];
+
+// Every photo in the strip shares one height, so each is as wide as its
+// aspect ratio's share of the row.
+const ratio = (photo: (typeof photos)[number]) => {
+  const { width, height } = photo.images.thumbnailImage.attributes;
+  return Number(width) / Number(height);
+};
+const totalRatio = photos.reduce((sum, photo) => sum + ratio(photo), 0);
+const stripSizes = (photo: (typeof photos)[number]) =>
+  `(max-width: 719px) min(82vw, ${Math.round(ratio(photo) * 288)}px), ${Math.round((832 * ratio(photo)) / Math.max(totalRatio, 1))}px`;
+
 const now = FEATURES.now ? (await getEntry("now", "now"))?.data : undefined;
 const currently = (now?.sections ?? [])
   .filter((section) => section.items.length > 0)
-  .map((section) => ({
-    label: section.title.toLowerCase(),
-    text: section.items[0],
-  }));
+  .map((section) => ({ label: section.title, text: section.items[0] }));
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -71,100 +104,180 @@ const jsonLd = {
 
 <PageLayout jsonLd={jsonLd}>
   <Container class="stack stack-lg">
-    <section class="stack stack-md">
-      <h1 class="title">{SITE.NAME}</h1>
-
-      {
-        Content && (
-          <div class="prose">
-            <Content components={{ a: MarkdownLink }} />
-          </div>
-        )
-      }
-
-      {
-        home?.data.quote && (
-          <p class="quip" lang={home.data.quoteLang}>
-            “{home.data.quote}”
-          </p>
-        )
-      }
+    <section class="hero">
+      <h1 class="display">{headline}</h1>
+      {byline.length > 0 && (
+        <p class="byline">
+          {byline.map((line, i) =>
+            i === 0 && home?.data.headline ? (
+              <span class="byline-name">{line}</span>
+            ) : (
+              <span class="byline-role">{line}</span>
+            ),
+          )}
+          {home?.data.timezone && (
+            <span
+              class="byline-role byline-time"
+              data-timezone={home.data.timezone}
+              hidden
+            >
+              <time />
+              my time
+            </span>
+          )}
+        </p>
+      )}
+      {Content && (
+        <div class="lede">
+          <Content components={{ a: MarkdownLink }} />
+        </div>
+      )}
+      {home?.data.quote && (
+        <p class="quip" lang={home.data.quoteLang}>
+          “{home.data.quote}”
+          {home.data.quoteTranslation && (
+            <span class="quip-gloss" lang={SITE.LANG}>
+              {home.data.quoteTranslation}
+            </span>
+          )}
+        </p>
+      )}
     </section>
 
-    {
-      currently.length > 0 && (
-        <section>
-          <div class="section-head">
-            <h2>Now</h2>
-            <Link href="/now">
-              Now <span class="arrow">→</span>
-            </Link>
-          </div>
-          <dl class="currently">
-            {currently.map((entry) => (
-              <>
-                <dt>{entry.label}</dt>
-                <dd>
-                  <InlineText text={entry.text} />
-                </dd>
-              </>
-            ))}
-          </dl>
-        </section>
-      )
-    }
-
-    {
-      WRITING_HOME && writing.length > 0 && (
-        <section>
-          <div class="section-head">
-            <h2>Writing</h2>
-            <Link href={WRITING_HOME}>
-              <span>{writingLink}</span> <span class="arrow">→</span>
-            </Link>
-          </div>
-          {featured && (
-            <a href={`/blog/${featured.id}/`} class="featured">
-              <span class="featured-meta">
-                <time
-                  class="log-date"
-                  datetime={new Date(featured.data.date).toISOString()}
-                >
-                  {formatDate(featured.data.date, "%Y-%m-%d")}
-                </time>
-                <span class="pill">latest</span>
-              </span>
-              <span class="featured-title">{featured.data.title}</span>
-              {(featured.data.description || featured.data.summary) && (
-                <span class="log-desc">
-                  {featured.data.description || featured.data.summary}
-                </span>
-              )}
-            </a>
+    {WRITING_HOME && featured && (
+      <Band
+        title="Writing"
+        count={allWriting.length}
+        href={WRITING_HOME}
+        link={writingLink}
+      >
+        <a href={itemHref(featured)} class="featured">
+          <span class="eyebrow">
+            <time datetime={new Date(featured.entry.data.date).toISOString()}>
+              {formatDate(featured.entry.data.date, "%Y-%m-%d")}
+            </time>
+            <span>
+              {featured.kind === "post"
+                ? getBodyReadingTime(featured.entry.body)
+                : "Note"}
+            </span>
+          </span>
+          <span class="featured-title">{featuredTitle}</span>
+          {featuredDescription && (
+            <span class="log-desc">{featuredDescription}</span>
           )}
+        </a>
+        {rest.length > 0 && (
           <div class="log">
             <WritingList items={rest} byYear={false} compact showKind />
           </div>
-        </section>
-      )
-    }
+        )}
+      </Band>
+    )}
 
-    {
-      recentProjects.length > 0 && (
-        <section>
-          <div class="section-head">
-            <h2>Projects</h2>
-            <Link href="/projects">
-              All Projects <span class="arrow">→</span>
-            </Link>
-          </div>
-          <div class="log">
-            {recentProjects.map((project) => (
-              <ProjectCard project={project} />
-            ))}
-          </div>
-        </section>
-      )
-    }
+    {photos.length > 0 && (
+      <Band
+        title="Photos"
+        count={allPhotos.length}
+        href="/photography"
+        link="All photos"
+      >
+        <div class="filmstrip" role="list" aria-label="Selected photos">
+          {photos.map((photo) => (
+            <PhotoCard
+              photo={photo}
+              sizes={stripSizes(photo)}
+              caption={photoCaption(photo)}
+            />
+          ))}
+        </div>
+      </Band>
+    )}
+
+    {projects.length > 0 && (
+      <Band
+        title="Projects"
+        count={allProjects.length}
+        href="/projects"
+        link="All projects"
+      >
+        <ul class="project-index">
+          {projects.map((project) => {
+            const url =
+              project.websiteURL || project.repoURL || project.demoURL;
+            const meta = [project.tags?.[0], calendarYear(project.date)]
+              .filter(Boolean)
+              .join(", ");
+            const body = (
+              <>
+                <span class="project-name">
+                  {project.title}
+                  {url && (
+                    <span class="arrow" aria-hidden="true">
+                      {" "}
+                      ↗
+                    </span>
+                  )}
+                </span>
+                <span class="project-desc">{project.description}</span>
+                <span class="project-meta">{meta}</span>
+              </>
+            );
+            return (
+              <li>
+                {url ? (
+                  <a href={url} class="project">
+                    {body}
+                  </a>
+                ) : (
+                  <div class="project">{body}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </Band>
+    )}
+
+    {currently.length > 0 && (
+      <Band title="Now" href="/now" link="More">
+        <dl class="currently">
+          {currently.map((entry) => (
+            <>
+              <dt>{entry.label}</dt>
+              <dd>
+                <InlineText text={entry.text} />
+              </dd>
+            </>
+          ))}
+        </dl>
+      </Band>
+    )}
   </Container>
 </PageLayout>
+
+<script>
+  // "Local time" in the byline: the owner's wall clock, kept to the minute.
+  // The line stays hidden without JavaScript or with an invalid time zone.
+  const line = document.querySelector<HTMLElement>(".byline-time");
+  const clock = line?.querySelector("time");
+  const zone = line?.dataset.timezone;
+  if (line && clock && zone) {
+    try {
+      const format = new Intl.DateTimeFormat("en-GB", {
+        timeZone: zone,
+        hour: "2-digit",
+        minute: "2-digit",
+        hourCycle: "h23",
+      });
+      const tick = () => {
+        clock.textContent = format.format(new Date());
+        line.hidden = false;
+        setTimeout(tick, 60_000 - (Date.now() % 60_000) + 50);
+      };
+      tick();
+    } catch {
+      // Unknown time zone: leave the line hidden.
+    }
+  }
+</script>

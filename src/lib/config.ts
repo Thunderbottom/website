@@ -5,6 +5,9 @@ import {
   SOCIALS as SOCIAL_LINKS,
 } from "@site";
 
+import { calendarYear } from "@lib/date";
+export { formatDate, calendarYear } from "@lib/date";
+
 export interface PageConfig {
   TITLE: string;
   DESCRIPTION: string;
@@ -51,12 +54,12 @@ const writingNav: NavigationItem | undefined =
     ? {
         name: "Writing",
         url: "/writing",
-        match: ["/writing", "/blog", "/notes"],
+        match: ["/writing", "/blog", "/notes", "/tags"],
       }
     : WRITING_HOME === "/blog"
-      ? { name: "Blog", url: "/blog" }
+      ? { name: "Blog", url: "/blog", match: ["/blog", "/tags"] }
       : WRITING_HOME === "/notes"
-        ? { name: "Notes", url: "/notes" }
+        ? { name: "Notes", url: "/notes", match: ["/notes", "/tags"] }
         : undefined;
 
 export const NAVIGATION: NavigationItem[] = [
@@ -74,40 +77,21 @@ export interface PhotoGroup {
 }
 
 export function getPhotoGroup(date: Date | string): PhotoGroup {
-  const year =
-    typeof date === "string" ? date.slice(0, 4) : String(date.getFullYear());
+  const year = String(calendarYear(date));
   return { key: year, label: year };
 }
 
 export const IMAGE_SETTINGS = {
   THUMBNAIL: {
     WIDTH: 1200,
+    WIDTHS: [320, 640, 960, 1200],
     QUALITY: 65,
     FORMAT: "avif" as const,
   },
   FULL: {
     WIDTH: 2400,
+    WIDTHS: [640, 1200, 1800, 2400],
     QUALITY: 75,
     FORMAT: "avif" as const,
   },
 } as const;
-
-export function formatDate(date: Date | string, format = "%B %d, %Y"): string {
-  const dateObj = typeof date === "string" ? new Date(date) : date;
-
-  const formatMap = {
-    "%Y": dateObj.getFullYear().toString(),
-    "%m": String(dateObj.getMonth() + 1).padStart(2, "0"),
-    "%d": String(dateObj.getDate()).padStart(2, "0"),
-    "%B": new Intl.DateTimeFormat("en-US", { month: "long" }).format(dateObj),
-    "%b": new Intl.DateTimeFormat("en-US", { month: "short" }).format(dateObj),
-    "%H": String(dateObj.getHours()).padStart(2, "0"),
-    "%M": String(dateObj.getMinutes()).padStart(2, "0"),
-    "%S": String(dateObj.getSeconds()).padStart(2, "0"),
-  };
-
-  return format.replace(
-    /%[YmdBbHMS]/g,
-    (matched) => formatMap[matched as keyof typeof formatMap] || matched,
-  );
-}

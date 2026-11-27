@@ -9,7 +9,7 @@ const TEXT_PROPS =
   /^(font|font-(size|weight|family|style|variant-numeric))$|^(line-height|letter-spacing|text-transform)$/;
 const OWNERS = new Set(["typography.css", "tokens.css", "print.css"]);
 const ALLOWED_VALUE =
-  /^(var\(--(text|w|lh|track|serif|sans|mono)[a-z0-9-]*\)|inherit|italic|tabular-nums|0\.875em|0\.75em|0)$/;
+  /^(var\(--(text|w|lh|track|serif|sans|mono)[a-z0-9-]*\)|inherit|italic|normal|tabular-nums|lining-nums|0\.875em|0\.75em|0)$/;
 
 let problems = 0;
 const report = (msg) => {

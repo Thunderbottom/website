@@ -19,19 +19,15 @@ const tags = parseTags(post.data.tags);
   </time>
   <span>
     <span class="log-title">{post.data.title}</span>
-    {
-      details && description && (
-        <span class="log-desc post-summary">{description}</span>
-      )
-    }
-    {
-      details && tags.length > 0 && (
-        <span class="log-tags">
-          {tags.map((tag) => (
-            <span>{tag}</span>
-          ))}
-        </span>
-      )
-    }
+    {details && description && (
+      <span class="log-desc post-summary">{description}</span>
+    )}
+    {details && tags.length > 0 && (
+      <span class="log-tags">
+        {tags.map((tag) => (
+          <span>{tag}</span>
+        ))}
+      </span>
+    )}
   </span>
 </a>

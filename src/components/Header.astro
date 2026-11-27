@@ -14,19 +14,16 @@ const isActive = (item: { url: string; match?: string[] }) =>
 <header class="site-header">
   <Container>
     <div class="row">
-      <a href="/" class="site-brand" translate="no">{SITE.DOMAIN}</a>
+      <a href="/" class="site-brand" translate="no">
+        {SITE.DOMAIN}
+      </a>
 
       <nav class="site-nav" aria-label="Main navigation">
-        {
-          NAVIGATION.map((item) => (
-            <a
-              href={item.url}
-              aria-current={isActive(item) ? "page" : undefined}
-            >
-              {item.name}
-            </a>
-          ))
-        }
+        {NAVIGATION.map((item) => (
+          <a href={item.url} aria-current={isActive(item) ? "page" : undefined}>
+            {item.name}
+          </a>
+        ))}
       </nav>
 
       <button
@@ -43,3 +40,18 @@ const isActive = (item: { url: string; match?: string[] }) =>
     </div>
   </Container>
 </header>
+
+<script>
+  // The sticky header stays in document flow. This measurement is only for
+  // anchor/TOC clearance when navigation wraps or the reader enlarges text.
+  const header = document.querySelector<HTMLElement>(".site-header");
+  if (header) {
+    const measure = () =>
+      document.documentElement.style.setProperty(
+        "--header-height",
+        `${header.getBoundingClientRect().height}px`,
+      );
+    new ResizeObserver(measure).observe(header);
+    measure();
+  }
+</script>

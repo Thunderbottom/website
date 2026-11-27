@@ -2,6 +2,7 @@
 import { getEntry } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
+import Band from "@components/Band.astro";
 import InlineText from "@components/InlineText.astro";
 import { NOW } from "@lib/config";
 
@@ -14,27 +15,30 @@ const sections = now?.sections ?? [];
     <div class="page-head">
       <h1 class="title">{NOW.TITLE}</h1>
       {now?.quip && <p class="quip">“{now.quip}”</p>}
+      {now?.updated && (
+        <p class="updated">
+          Updated{" "}
+          <time datetime={now.updated.toISOString().slice(0, 10)}>
+            {now.updated.toISOString().slice(0, 10)}
+          </time>
+        </p>
+      )}
     </div>
 
-    {
-      sections.map((section) => (
-        <section>
-          <h2 class="now-section">{section.title}</h2>
-          {section.items.length > 0 ? (
-            <ul class="now-list">
-              {section.items.map((item) => (
-                <li>
-                  <span>
-                    <InlineText text={item} />
-                  </span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p class="meta">Nothing at the moment.</p>
-          )}
-        </section>
-      ))
-    }
+    {sections.map((section) => (
+      <Band title={section.title}>
+        {section.items.length > 0 ? (
+          <ul class="now-list">
+            {section.items.map((item) => (
+              <li>
+                <InlineText text={item} />
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="empty">Nothing at the moment.</p>
+        )}
+      </Band>
+    ))}
   </Container>
 </PageLayout>

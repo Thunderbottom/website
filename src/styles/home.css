@@ -1,0 +1,209 @@
+/* ==========================================================================
+   HOME: one statement, then the index of everything else
+   ========================================================================== */
+
+/* The statement spans the whole shell. Under it, on a wide screen: who I am
+   in the margin, the introduction in the text column, the quote in the side
+   column, like a byline, a standfirst and a pull quote. */
+.hero {
+  grid-column: margin-start / side-end;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 1.25rem;
+}
+
+.hero > * {
+  grid-column: main;
+}
+
+.hero .display {
+  grid-column: margin-start / side-end;
+  max-width: 15ch;
+  color: var(--ink);
+}
+
+.byline {
+  display: grid;
+  align-content: start;
+  gap: 0.15rem;
+  color: var(--ink-3);
+}
+
+.quip-gloss {
+  display: block;
+  margin-top: 0.5rem;
+  color: var(--ink-3);
+}
+
+.byline-name {
+  margin-bottom: 0.35rem;
+  color: var(--ink);
+}
+
+.lede {
+  color: var(--ink-2);
+}
+
+.lede > * + * {
+  margin-top: 0.8em;
+}
+
+.lede p {
+  text-wrap: pretty;
+}
+
+.hero .quip {
+  align-self: start;
+  max-width: 18em;
+  padding-inline-start: 1rem;
+  border-inline-start: 1px solid var(--accent);
+}
+
+@container page (min-width: 72rem) {
+  .hero {
+    row-gap: 2.5rem;
+  }
+
+  .hero .byline {
+    grid-column: margin;
+    grid-row: 2;
+    padding-top: 0.45rem;
+  }
+
+  .hero .lede {
+    grid-row: 2;
+  }
+
+  .hero .quip {
+    grid-column: side;
+    grid-row: 2;
+    padding-top: 0.3rem;
+  }
+}
+
+/* Writing: the newest piece reads like a front-page story. */
+.featured {
+  display: block;
+  padding-block: 1.5rem 1.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.featured-title {
+  display: block;
+  margin-top: 0.6rem;
+  max-width: 22em;
+  color: var(--ink);
+}
+
+.featured .log-desc {
+  display: block;
+  margin-top: 0.75rem;
+  max-width: 34em;
+}
+
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0.75rem;
+  color: var(--ink-2);
+}
+
+/* Photos: a strip of uncropped photographs, all one height. On a phone it
+   scrolls sideways, one picture at a time. */
+.filmstrip {
+  display: flex;
+  gap: 1rem;
+  padding-top: 1.5rem;
+}
+
+.filmstrip > * {
+  flex: var(--ar) 1 0;
+  min-width: 0;
+}
+
+@media (max-width: 719px) {
+  .filmstrip {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    /* Let the strip run to the screen edges. */
+    margin-inline: calc(-1 * var(--pad));
+    padding-inline: var(--pad);
+    scroll-padding-inline: var(--pad);
+  }
+
+  .filmstrip > * {
+    flex: 0 0 auto;
+    width: calc(var(--ar) * 18rem);
+    max-width: 82vw;
+    scroll-snap-align: start;
+  }
+}
+
+.photo-caption {
+  display: block;
+  margin-top: 0.15rem;
+  color: var(--ink-3);
+}
+
+/* Projects: a typographic index, two to a row. */
+.project-index {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
+  gap: 0 2rem;
+  list-style: none;
+}
+
+.project-index > li {
+  display: flex;
+  border-bottom: 1px solid var(--rule);
+}
+
+.project {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  padding-block: 1.25rem 1.5rem;
+}
+
+.project-name {
+  color: var(--ink);
+}
+
+.project-meta {
+  color: var(--ink-3);
+}
+
+.project-desc {
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* Now: what is on the desk, one line each. */
+.currently {
+  display: grid;
+  grid-template-columns: 7rem minmax(0, 1fr);
+  gap: 0.75rem 1.5rem;
+  padding-block: 1.25rem;
+}
+
+.currently dt {
+  color: var(--ink-3);
+}
+
+.currently dd {
+  color: var(--ink);
+}
+
+@media (max-width: 520px) {
+  .currently {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .currently dd {
+    margin-bottom: 0.9rem;
+  }
+}

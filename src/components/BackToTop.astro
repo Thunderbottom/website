@@ -1,6 +1,4 @@
 ---
-import IconChevronLeft from "@assets/icons/IconChevronLeft.astro";
-
 interface Props {
   /** Draw reading progress round the button (long reads only). */
   progress?: boolean;
@@ -9,30 +7,66 @@ interface Props {
 const { progress = false } = Astro.props;
 ---
 
-<button id="back-to-top" type="button" class="to-top" data-visible="false">
-  {
-    progress && (
-      <svg class="to-top-ring" aria-hidden="true">
-        <rect x="0" y="0" width="100%" height="100%" pathLength="1" />
-      </svg>
-    )
-  }
-  <IconChevronLeft class="up" />
-  <span>Back to Top</span>
+<button
+  id="back-to-top"
+  type="button"
+  class="to-top"
+  data-visible="false"
+  data-docked="false"
+  aria-label="Back to top"
+>
+  {progress && (
+    <svg class="to-top-ring" aria-hidden="true">
+      <rect x="0" y="0" width="100%" height="100%" pathLength="1" />
+    </svg>
+  )}
+  <span class="to-top-arrow" aria-hidden="true">
+    ↑
+  </span>
+  <span class="to-top-tooltip" aria-hidden="true">
+    Back to top
+  </span>
 </button>
 
 <script>
-  // Appears once you are past the first screen. On posts its outline doubles as the
-  // reading progress: the accent stroke runs clockwise round the button as
-  // you scroll, so it works the same on every browser and screen size.
   const button = document.getElementById("back-to-top");
   const ring = button?.querySelector<SVGRectElement>(".to-top-ring rect");
 
   if (button) {
     let ticking = false;
+    const root = document.documentElement;
+    const rail = document.querySelector<HTMLElement>(".post-toc-side");
+    const content =
+      document.querySelector("main .post-main") ??
+      document.querySelector("main > .wrap");
+    const tooltip = button.querySelector(".to-top-tooltip");
+
+    const place = () => {
+      const rem = parseFloat(getComputedStyle(root).fontSize);
+      const railBox = rail?.getBoundingClientRect();
+      const contentBox = content?.getBoundingClientRect();
+      const width = railBox?.width || 13 * rem;
+      const left = railBox?.width
+        ? railBox.left
+        : (contentBox?.left ?? 0) - width;
+      const buttonBox = button.getBoundingClientRect();
+      const docked = left >= rem && buttonBox.width + rem <= width;
+      button.dataset.docked = String(docked);
+      button.style.setProperty("--to-top-left", `${left}px`);
+      // Keep the TOC's scrollable area above the dock, even for a long outline.
+      root.style.setProperty(
+        "--utility-bottom-reserve",
+        docked && railBox?.width ? `${buttonBox.height + 1.5 * rem}px` : "0px",
+      );
+    };
+    const observer = new ResizeObserver(place);
+    observer.observe(button);
+    if (content) observer.observe(content);
+    if (rail) observer.observe(rail);
+    document.fonts.ready.then(place);
+    place();
 
     const update = () => {
-      const root = document.documentElement;
       const y = window.scrollY;
       // Measured from the layout viewport, which does not change when a
       // phone's address bar collapses; the result is clamped so rubber-band
@@ -52,11 +86,47 @@ const { progress = false } = Astro.props;
     };
 
     window.addEventListener("scroll", request, { passive: true });
-    window.addEventListener("resize", request, { passive: true });
+    window.addEventListener(
+      "resize",
+      () => {
+        place();
+        request();
+      },
+      { passive: true },
+    );
     update();
 
+    // Dismiss the tooltip before page-level Escape shortcuts run.
+    document.addEventListener(
+      "keydown",
+      (e) => {
+        if (
+          e.key !== "Escape" ||
+          e.defaultPrevented ||
+          !tooltip ||
+          document.querySelector("dialog[open]")
+        )
+          return;
+        if (getComputedStyle(tooltip).visibility !== "visible") return;
+        e.preventDefault();
+        button.dataset.tooltipDismissed = "true";
+      },
+      { capture: true },
+    );
+    const resetTooltip = () => {
+      if (!button.matches(":hover, :focus-visible"))
+        delete button.dataset.tooltipDismissed;
+    };
+    button.addEventListener("pointerleave", resetTooltip);
+    button.addEventListener("blur", resetTooltip);
+
     button.addEventListener("click", () =>
-      window.scrollTo({ top: 0, behavior: "smooth" }),
+      window.scrollTo({
+        top: 0,
+        behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+          ? "instant"
+          : "smooth",
+      }),
     );
   }
 </script>

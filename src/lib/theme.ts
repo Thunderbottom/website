@@ -11,7 +11,6 @@ const VARS: Record<keyof Palette, string> = {
   control: "--control",
   accent: "--accent",
   accentInk: "--accent-ink",
-  hover: "--hover",
 };
 
 const declarations = (palette: Palette) =>
@@ -27,9 +26,7 @@ const declarations = (palette: Palette) =>
 export function themeCss(): string {
   const { light, dark } = THEME;
   return [
-    // --accent-on-dark is the dark theme's accent in both themes, for UI that
-    // sits on a dark surface in either (the photo overlay).
-    `:root{color-scheme:light;${declarations(light)}--accent-on-dark:${dark.accent};}`,
+    `:root{color-scheme:light;${declarations(light)}}`,
     `:root[data-theme="dark"]{color-scheme:dark;${declarations(dark)}}`,
     `@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;${declarations(dark)}}}`,
   ].join("\n");

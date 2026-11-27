@@ -1,100 +1,43 @@
-interface FontData {
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+
+export interface FontData {
   name: string;
   data: ArrayBuffer;
   weight: number;
   style: "normal" | "italic";
 }
 
+// The share-image generator (satori) needs static TTF/WOFF files, not the
+// variable WOFF2 the site serves: static cuts of the same three families
+// (Playfair at its display optical size), each subset to Latin.
+const FONTS = [
+  { file: "playfair/og-playfair-600.ttf", name: "Playfair", weight: 600 },
+  {
+    file: "schibsted-grotesk/og-schibsted-400.ttf",
+    name: "Schibsted Grotesk",
+    weight: 400,
+  },
+  { file: "commit-mono/commit-mono-og.ttf", name: "Commit Mono", weight: 400 },
+] as const;
+
+/** Fonts for share images. Missing files fall back to satori's default. */
 export async function loadSiteFonts(): Promise<FontData[]> {
-  const fonts: FontData[] = [];
-
-  try {
-    const { readFile, access } = await import("fs/promises");
-    const path = await import("path");
-
-    const fontsDir = path.join(process.cwd(), "src/assets/fonts");
-
-    try {
-      await access(fontsDir);
-    } catch {
-      throw new Error("Could not find fonts directory");
-    }
-
-    const loadFont = async (
-      filename: string,
-      name: string,
-      weight: number,
-      style: "normal" | "italic" = "normal",
-    ) => {
+  const dir = path.join(process.cwd(), "src/assets/fonts");
+  const loaded = await Promise.all(
+    FONTS.map(async ({ file, name, weight }) => {
       try {
-        const fontPath = path.join(fontsDir, filename);
-        const fontData = await readFile(fontPath);
-
-        const arrayBuffer = fontData.buffer.slice(
-          fontData.byteOffset,
-          fontData.byteOffset + fontData.byteLength,
-        );
-
-        fonts.push({
-          name,
-          data: arrayBuffer,
-          weight,
-          style,
-        });
+        const buf = await readFile(path.join(dir, file));
+        const data = buf.buffer.slice(
+          buf.byteOffset,
+          buf.byteOffset + buf.byteLength,
+        ) as ArrayBuffer;
+        return { name, data, weight, style: "normal" as const };
       } catch (e) {
-        console.warn(`Failed to load ${name} ${weight}:`, e);
+        console.warn(`Share-image font ${file} failed to load:`, e);
+        return undefined;
       }
-    };
-
-    await loadFont(
-      "atkinson-hyperlegible-next/atkinson-hyperlegible-next-v6-latin-regular.ttf",
-      "Atkinson Hyperlegible Next",
-      400,
-    );
-
-    await loadFont(
-      "atkinson-hyperlegible-next/atkinson-hyperlegible-next-v6-latin-600.ttf",
-      "Atkinson Hyperlegible Next",
-      600,
-    );
-
-    await loadFont(
-      "atkinson-hyperlegible-next/atkinson-hyperlegible-next-v6-latin-700.ttf",
-      "Atkinson Hyperlegible Next",
-      700,
-    );
-
-    await loadFont(
-      "commit-mono/CommitMono-400-Regular.ttf",
-      "Commit Mono",
-      400,
-    );
-
-    // The serif the site reads in (WOFF: the image generator can't read WOFF2).
-    await loadFont(
-      "source-serif-4/source-serif-4-latin-400-normal.woff",
-      "Source Serif 4",
-      400,
-    );
-
-    await loadFont(
-      "source-serif-4/source-serif-4-latin-400-italic.woff",
-      "Source Serif 4",
-      400,
-      "italic",
-    );
-
-    if (fonts.length > 0) {
-      return fonts;
-    }
-
-    throw new Error("All font loading attempts failed");
-  } catch (error) {
-    console.warn(
-      "All fonts failed to load, using system font fallback:",
-      error,
-    );
-
-    return [];
-  }
+    }),
+  );
+  return loaded.filter((font) => font !== undefined);
 }

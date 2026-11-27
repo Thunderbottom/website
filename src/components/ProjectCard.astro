@@ -22,43 +22,35 @@ const links = [
   </time>
   <div>
     <span class="log-title">
-      {
-        primaryUrl ? (
-          <a
-            href={primaryUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="link"
-          >
-            {project.title}
-          </a>
-        ) : (
-          project.title
-        )
-      }
+      {primaryUrl ? (
+        <a
+          href={primaryUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="link"
+        >
+          {project.title}
+        </a>
+      ) : (
+        project.title
+      )}
     </span>
-    <p class="log-desc full">{project.description}</p>
-    {
-      project.tags && project.tags.length > 0 && (
-        <span class="log-tags log-tags-boxed">
-          {project.tags.map((tag) => (
-            <span class="tag">{tag}</span>
-          ))}
-        </span>
-      )
-    }
-    {
-      links.length > 0 && (
-        <nav class="project-links" aria-label={`Links for ${project.title}`}>
-          {links.map((item) => (
-            <>
-              <Link href={item.href} external underline>
-                {item.label}
-              </Link>
-            </>
-          ))}
-        </nav>
-      )
-    }
+    <p class="log-desc">{project.description}</p>
+    {project.tags && project.tags.length > 0 && (
+      <span class="log-tags log-tags-boxed">
+        {project.tags.map((tag) => (
+          <span class="tag">{tag}</span>
+        ))}
+      </span>
+    )}
+    {links.length > 0 && (
+      <nav class="project-links" aria-label={`Links for ${project.title}`}>
+        {links.map((item) => (
+          <Link href={item.href} external underline>
+            {item.label}
+          </Link>
+        ))}
+      </nav>
+    )}
   </div>
 </div>

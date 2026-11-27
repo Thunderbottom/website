@@ -2,15 +2,17 @@
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 import BackToTop from "@components/BackToTop.astro";
+import { Font } from "astro:assets";
 import { SITE } from "@lib/config";
 import { themeCss } from "@lib/theme";
-import { FEATURES, THEME } from "@site";
+import { THEME } from "@site";
+import { getWritingCounts, writingFeeds } from "@lib/writing";
+import { generateOgImageUrl, pathnameToRoute } from "@lib/og/utils";
 import "../styles/global.css";
 
 interface Props {
   title?: string;
   description?: string;
-  keywords?: string;
   ogType?: string;
   ogImage?: string;
   jsonLd?: Record<string, unknown>;
@@ -21,9 +23,8 @@ interface Props {
 }
 
 const {
-  title = "Home",
+  title = SITE.NAME,
   description = SITE.DESCRIPTION,
-  keywords = "astro, blog, technology, life, linux",
   ogType = "website",
   ogImage,
   jsonLd,
@@ -32,9 +33,15 @@ const {
 } = Astro.props;
 
 const pageTitle = title === SITE.NAME ? title : `${title} | ${SITE.NAME}`;
-const canonicalURL = new URL(Astro.url.pathname, SITE.URL);
+const canonicalPath =
+  Astro.url.pathname.replace(/\/$/, "") === "/404"
+    ? "/404.html"
+    : Astro.url.pathname;
+const canonicalURL = new URL(canonicalPath, SITE.URL);
 
-const finalOgImage = ogImage || Astro.locals.ogImageUrl || `${SITE.URL}/og.png`;
+const finalOgImage =
+  ogImage || generateOgImageUrl(SITE.URL, pathnameToRoute(Astro.url.pathname));
+const feeds = writingFeeds(await getWritingCounts());
 ---
 
 <!doctype html>
@@ -46,8 +53,6 @@ const finalOgImage = ogImage || Astro.locals.ogImageUrl || `${SITE.URL}/og.png`;
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
 
-    <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="theme-color" content={THEME.light.bg} />
     <meta
       name="theme-color"
@@ -56,133 +61,34 @@ const finalOgImage = ogImage || Astro.locals.ogImageUrl || `${SITE.URL}/og.png`;
     />
 
     <style is:inline set:html={themeCss()}></style>
-
-    <meta http-equiv="X-Content-Type-Options" content="nosniff" />
-    <meta http-equiv="Permissions-Policy" content="interest-cohort=()" />
-
-    <link
-      rel="preload"
-      href="/fonts/source-serif-4/source-serif-4-latin-wght-normal.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/atkinson-hyperlegible-next/atkinson-hyperlegible-next-variable.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-    <link
-      rel="preload"
-      href="/fonts/commit-mono/CommitMono-400-Regular.woff2"
-      as="font"
-      type="font/woff2"
-      crossorigin
-    />
-
+    <!-- The saved theme, before first paint. Without one, CSS follows the OS. -->
     <script is:inline>
-      function getTheme() {
-        try {
-          const saved = localStorage.getItem("theme");
-          if (saved) return saved;
-        } catch {}
-        return window.matchMedia("(prefers-color-scheme: dark)").matches
-          ? "dark"
-          : "light";
-      }
-
-      function applyTheme(theme) {
-        document.documentElement.setAttribute("data-theme", theme);
-        // The page colour, from the palette in site.config.ts.
-        const color = getComputedStyle(document.documentElement)
-          .getPropertyValue("--bg")
-          .trim();
-        document
-          .querySelectorAll('meta[name="theme-color"]')
-          .forEach((m) => m.setAttribute("content", color));
-        const button = document.getElementById("theme-toggle");
-        // A switch's accessible name says what it IS ("Dark theme"); the
-        // state lives on aria-checked.
-        if (button) {
-          button.setAttribute("aria-checked", String(theme === "dark"));
-        }
-      }
-
-      applyTheme(getTheme());
-
-      document.addEventListener("DOMContentLoaded", () => {
-        applyTheme(getTheme());
-        setupSidenotes();
-      });
-
-      document.addEventListener("click", (e) => {
-        if (!e.target.closest("#theme-toggle")) return;
-        e.preventDefault();
-
-        const next =
-          document.documentElement.getAttribute("data-theme") === "dark"
-            ? "light"
-            : "dark";
-        try {
-          localStorage.setItem("theme", next);
-        } catch {}
-        applyTheme(next);
-      });
-
-      function setupSidenotes() {
-        document.querySelectorAll(".sidenote-toggle").forEach((toggle) => {
-          const label = toggle.previousElementSibling;
-          if (!label?.classList.contains("sidenote-ref")) return;
-
-          const sync = () => {
-            label.setAttribute("data-expanded", String(toggle.checked));
-            toggle.setAttribute("aria-expanded", String(toggle.checked));
-          };
-          sync();
-          toggle.addEventListener("change", sync);
-
-          // The label is a role="button" element, so it needs Enter/Space
-          // activation added by hand.
-          label.addEventListener("keydown", (e) => {
-            if (e.key !== "Enter" && e.key !== " ") return;
-            e.preventDefault();
-            toggle.click();
-          });
-        });
-      }
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme === "light" || theme === "dark")
+          document.documentElement.dataset.theme = theme;
+      } catch {}
     </script>
 
+    <Font cssVariable="--serif" preload />
+    <Font cssVariable="--sans" preload={[{ style: "normal" }]} />
+    <Font cssVariable="--mono" />
+
     <title>{pageTitle}</title>
-    <meta name="title" content={pageTitle} />
     <meta name="description" content={description} />
-    <meta name="keywords" content={keywords} />
     <meta name="author" content={SITE.NAME} />
     {noindex && <meta name="robots" content="noindex, noarchive" />}
 
     <link rel="canonical" href={canonicalURL} />
 
-    {
-      FEATURES.blog && (
-        <link
-          rel="alternate"
-          type="application/rss+xml"
-          title="RSS"
-          href="/rss.xml"
-        />
-      )
-    }
-    {
-      FEATURES.notes && (
-        <link
-          rel="alternate"
-          type="application/rss+xml"
-          title="Notes"
-          href="/notes/rss.xml"
-        />
-      )
-    }
+    {feeds.map((feed) => (
+      <link
+        rel="alternate"
+        type="application/rss+xml"
+        title={feed.label}
+        href={feed.href}
+      />
+    ))}
 
     <meta property="og:type" content={ogType} />
     <meta property="og:url" content={canonicalURL} />
@@ -192,10 +98,6 @@ const finalOgImage = ogImage || Astro.locals.ogImageUrl || `${SITE.URL}/og.png`;
     <meta property="og:site_name" content={SITE.NAME} />
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content={canonicalURL} />
-    <meta name="twitter:title" content={pageTitle} />
-    <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={finalOgImage} />
 
     <link
       rel="icon"
@@ -203,13 +105,7 @@ const finalOgImage = ogImage || Astro.locals.ogImageUrl || `${SITE.URL}/og.png`;
       href="/icons/favicon/favicon-32x32.png"
       sizes="32x32"
     />
-    <link
-      rel="icon"
-      type="image/png"
-      href="/icons/favicon/favicon-16x16.png"
-      sizes="16x16"
-    />
-    <link rel="shortcut icon" href="/icons/favicon/favicon.ico" />
+    <link rel="icon" href="/icons/favicon/favicon.ico" sizes="any" />
     <link
       rel="apple-touch-icon"
       sizes="180x180"
@@ -218,11 +114,9 @@ const finalOgImage = ogImage || Astro.locals.ogImageUrl || `${SITE.URL}/og.png`;
     <meta name="apple-mobile-web-app-title" content={SITE.NAME} />
     <link rel="manifest" href="/site.webmanifest" />
 
-    {
-      jsonLd && (
-        <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
-      )
-    }
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
 
     <script type="speculationrules">
       {
@@ -237,12 +131,17 @@ const finalOgImage = ogImage || Astro.locals.ogImageUrl || `${SITE.URL}/og.png`;
   </head>
 
   <body>
-    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <a href="#main-content" class="skip-link">
+      Skip to main content
+    </a>
     <Header />
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
     <Footer />
     <BackToTop progress={progress} />
+    <script>
+      import "../scripts/theme";
+    </script>
   </body>
 </html>

@@ -1,0 +1,231 @@
+---
+// A chart for posts, drawn at build time from plain numbers: no library, no
+// canvas, and bars work without JavaScript. A line chart adds a crosshair
+// readout for pointer and arrow keys. Every chart carries its data as a
+// table for screen readers.
+//
+//   <Chart
+//     title="VPN use among internet users"
+//     unit="%"
+//     data={[{ label: "Worldwide", value: 30 }, { label: "Turkey", value: 32 }]}
+//   />
+
+interface Datum {
+  label: string;
+  value: number;
+  /** Shown instead of the formatted value: "60%+". */
+  display?: string;
+  /** A callout above the bar: "team offsite". Bars only. */
+  note?: string;
+}
+
+interface Props {
+  title: string;
+  data: Datum[];
+  type?: "bar" | "line";
+  /** Appended to every number: "%", " ms". */
+  unit?: string;
+  /** Top of the scale. Defaults to a round number above the largest value. */
+  max?: number;
+  /** What the values are, for the legend and the data table. */
+  series?: string;
+  /** Where the numbers come from. */
+  source?: string;
+}
+
+const {
+  title,
+  data,
+  type = "bar",
+  unit = "",
+  max,
+  series,
+  source,
+} = Astro.props;
+
+const peak = Math.max(0, ...data.map((d) => d.value));
+const roughStep = (max ?? peak) / 4 || 1;
+const magnitude = 10 ** Math.floor(Math.log10(roughStep));
+const step =
+  [1, 2, 2.5, 5, 10].find((n) => n * magnitude >= roughStep)! * magnitude;
+const top = max ?? Math.max(step, Math.ceil(peak / step) * step);
+const ticks = Array.from(
+  { length: Math.floor(top / step + 1e-9) + 1 },
+  (_, i) => i * step,
+);
+
+const number = new Intl.NumberFormat("en", { maximumFractionDigits: 1 });
+const format = (value: number) => `${number.format(value)}${unit}`;
+const shown = (d: Datum) => d.display ?? format(d.value);
+const fraction = (value: number) => Math.min(1, Math.max(0, value / top));
+
+// Line: x runs 0..1 across the points, y is the value's share of the scale.
+const points = data.map((d, i) => ({
+  x: data.length > 1 ? i / (data.length - 1) : 0.5,
+  y: fraction(d.value),
+  text: `${d.label} · ${shown(d)}`,
+}));
+const polyline = points
+  .map((p) => `${(p.x * 100).toFixed(2)},${(100 - p.y * 100).toFixed(2)}`)
+  .join(" ");
+const last = points.at(-1);
+// Sizes the y-axis column to its widest label, units included.
+const widest = ticks
+  .map(format)
+  .reduce((a, b) => (b.length > a.length ? b : a), "");
+---
+
+<figure
+  class="chart"
+  data-kind={type}
+  data-dense={data.length > 6 ? "" : undefined}
+  data-points={type === "line" ? JSON.stringify(points) : undefined}
+>
+  <figcaption class="chart-title">{title}</figcaption>
+  <div class="chart-card">
+    <div class="chart-frame">
+      <div class="chart-y" aria-hidden="true">
+        <span class="chart-axis chart-sizer">{widest}</span>
+        {ticks.map((tick) => (
+          <span class="chart-axis" style={`--at:${fraction(tick)}`}>
+            {format(tick)}
+          </span>
+        ))}
+      </div>
+
+      {type === "bar" ? (
+        <div class="chart-plot" aria-hidden="true">
+          {ticks.map((tick) => (
+            <span class="chart-grid" style={`--at:${fraction(tick)}`} />
+          ))}
+          <div class="chart-cols">
+            {data.map((d) => (
+              <div class="chart-col" style={`--v:${fraction(d.value)}`}>
+                {d.note && <span class="chart-note">{d.note}</span>}
+                <span class="chart-bar">
+                  <span class="chart-value">{shown(d)}</span>
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div
+          class="chart-plot"
+          tabindex="0"
+          role="group"
+          aria-label={`${title}. Use the arrow keys to read each point.`}
+        >
+          {ticks.map((tick) => (
+            <span
+              class="chart-grid"
+              style={`--at:${fraction(tick)}`}
+              aria-hidden="true"
+            />
+          ))}
+          <div
+            class="chart-series"
+            style={`--x:${last?.x ?? 0};--y:${last?.y ?? 0}`}
+          >
+            <svg
+              class="chart-line"
+              viewBox="0 0 100 100"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <polyline class="chart-line-after" points={polyline} />
+              <polyline class="chart-line-before" points={polyline} />
+            </svg>
+            <span class="chart-cross" aria-hidden="true" />
+            <span class="chart-mark" aria-hidden="true" />
+            <span class="chart-value chart-read" aria-live="polite">
+              {last?.text}
+            </span>
+          </div>
+        </div>
+      )}
+
+      <div class="chart-x" aria-hidden="true">
+        {data.map((d, i) => (
+          <span class="chart-axis" style={`--x:${points[i].x}`}>
+            {d.label}
+          </span>
+        ))}
+      </div>
+
+      {(series || source) && (
+        <p class="chart-foot">
+          {series && (
+            <span>
+              <span class="chart-key" aria-hidden="true" />
+              {series}
+            </span>
+          )}
+          {source && <span>{source}</span>}
+        </p>
+      )}
+    </div>
+  </div>
+
+  <div class="sr-only">
+    <table class="chart-data">
+      <thead>
+        <tr>
+          <th scope="col">Category</th>
+          <th scope="col">{series ?? "Value"}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((d) => (
+          <tr>
+            <th scope="row">{d.label}</th>
+            <td>{shown(d)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</figure>
+
+<script>
+  // Line charts: move the readout with the pointer or the arrow keys. Without
+  // this script the chart still shows its line and its latest value.
+  type Point = { x: number; y: number; text: string };
+
+  document
+    .querySelectorAll<HTMLElement>(".chart[data-kind='line']")
+    .forEach((chart) => {
+      const plot = chart.querySelector<HTMLElement>(".chart-plot");
+      const series = chart.querySelector<HTMLElement>(".chart-series");
+      const read = chart.querySelector<HTMLElement>(".chart-read");
+      const points: Point[] = JSON.parse(chart.dataset.points || "[]");
+      if (!plot || !series || !read || points.length === 0) return;
+
+      let current = points.length - 1;
+      const show = (index: number) => {
+        current = Math.max(0, Math.min(points.length - 1, index));
+        const { x, y, text } = points[current];
+        series.style.setProperty("--x", String(x));
+        series.style.setProperty("--y", String(y));
+        if (read.textContent !== text) read.textContent = text;
+      };
+
+      plot.addEventListener("pointermove", (e) => {
+        const box = series.getBoundingClientRect();
+        const at = (e.clientX - box.left) / box.width;
+        show(Math.round(at * (points.length - 1)));
+      });
+      plot.addEventListener("pointerleave", () => show(points.length - 1));
+      plot.addEventListener("keydown", (e) => {
+        const next = {
+          ArrowLeft: current - 1,
+          ArrowRight: current + 1,
+          Home: 0,
+          End: points.length - 1,
+        }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        show(next);
+      });
+    });
+</script>

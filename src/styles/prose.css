@@ -1,10 +1,12 @@
 /* ==========================================================================
-   PROSE: long-form reading. Serif body, sans headings, mono annotations.
+   PROSE: long-form reading. Grotesque text, Playfair section heads, mono
+   annotation in the margins.
    ========================================================================== */
 
 .prose {
   overflow-wrap: break-word;
   counter-reset: sidenote-counter;
+  color: var(--ink-2);
 }
 
 .prose > * + * {
@@ -15,14 +17,15 @@
   text-wrap: pretty;
 }
 
-/* html already reserves 5rem for the sticky header (scroll-padding-top); this
+/* html already reserves space for the sticky header (scroll-padding-top); this
    adds a little air above an anchored heading. */
 .prose :is(h2, h3, h4, h5, h6) {
   scroll-margin-top: 1rem;
 }
 
 .prose h2 {
-  margin-top: 2.5em;
+  margin-top: 2.25em;
+  color: var(--ink);
 }
 
 .prose h3 {
@@ -39,14 +42,6 @@
 
 .prose strong {
   color: var(--ink);
-}
-
-.prose a {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--rule-strong);
-  text-underline-offset: 0.2em;
-  text-decoration-skip-ink: auto;
 }
 
 .prose ul,
@@ -83,11 +78,7 @@
   border: 1px solid var(--rule);
 }
 
-.prose figcaption {
-  margin-top: 0.5rem;
-  color: var(--ink-3);
-}
-
+.prose figcaption,
 .prose table {
   display: block;
   overflow-x: auto;
@@ -209,9 +200,10 @@
   display: none;
 }
 
-/* Margin notes need ~1060px of viewport; below that they become
+/* Margin notes need about 69rem of page (1100px at default text size, more
+   with enlarged text); below that they become
    tap-to-expand notes inline. */
-@media (max-width: 1099px) {
+@container page (max-width: 68.6875rem) {
   .sidenote {
     display: none;
     float: none;
@@ -225,7 +217,6 @@
   .sidenote.active,
   .sidenote-container:has(.sidenote-toggle:checked) .sidenote {
     display: block;
-    animation: slide-down 250ms ease-out;
   }
 
   .sidenote-toggle:checked + .sidenote {
@@ -328,15 +319,6 @@ details[open] .toc-chevron {
   margin-top: 0.5rem;
 }
 
-/* With JS, only the section being read shows its sub-headings. */
-.toc-js .toc-sub {
-  display: none;
-}
-
-.toc-js li[data-open] > .toc-sub {
-  display: block;
-}
-
 .toc-link:hover {
   color: var(--ink);
 }
@@ -345,46 +327,37 @@ details[open] .toc-chevron {
   color: var(--accent);
 }
 
-/* Post layout ------------------------------------------------------------- */
+/* Post layout -------------------------------------------------------------
 
-.post-layout {
-  max-width: var(--measure);
-  margin-inline: auto;
-  padding-inline: 1rem;
-}
-
-@media (min-width: 640px) {
-  .post-layout {
-    padding-inline: 1.5rem;
-  }
-}
+   The article is a .wrap: the table of contents rides down the margin, the
+   text fills the text column, and sidenotes float out into the side column. */
 
 .post-toc-side {
   display: none;
 }
 
 .post-toc-inline {
-  padding: 1rem;
-  border: 1px solid var(--control);
+  padding: 0.25rem 1rem;
+  border: 1px solid var(--rule-strong);
 }
 
-@media (min-width: 1280px) {
-  .post-layout {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) var(--measure) minmax(0, 1fr);
-    max-width: none;
-    padding-inline: 0;
+.post-toc-inline .toc-summary {
+  min-height: 2.75rem;
+}
+
+.post-toc-inline details[open] {
+  padding-bottom: 1rem;
+}
+
+@container page (min-width: 72rem) {
+  .post-toc-side {
+    display: block;
+    grid-column: margin;
+    grid-row: 1;
   }
 
   .post-main {
-    padding-inline: 1.5rem;
-  }
-
-  .post-toc-side {
-    display: block;
-    justify-self: end;
-    width: 13rem;
-    padding-right: 2rem;
+    grid-row: 1;
   }
 
   .post-toc-inline {
@@ -393,32 +366,69 @@ details[open] .toc-chevron {
 
   .post-toc-sticky {
     position: sticky;
-    top: 7rem;
-    max-height: calc(100vh - 8rem);
+    top: calc(var(--header-height, 4rem) + 2rem);
+    max-height: calc(
+      100dvh - var(--header-height, 4rem) - 4rem -
+        var(--utility-bottom-reserve, 0px)
+    );
     overflow-y: auto;
     scrollbar-width: none;
+    /* Leave room for the back link that opens the column beside it. */
+    margin-top: 4.5rem;
   }
 }
 
-.post-meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.25rem 1.25rem;
+.post-main > * + * {
+  margin-top: 2.5rem;
+}
+
+.post-main > .back + * {
+  margin-top: 2rem;
+}
+
+.post-reply {
+  margin-top: 2rem;
   color: var(--ink-2);
 }
 
+.post-main > .post-nav {
+  margin-top: 4rem;
+}
+
+.post-head .title {
+  margin-top: 1.25rem;
+}
+
 .post-desc {
-  margin-top: 1rem;
-  max-width: 55ch;
+  margin-top: 1.5rem;
   color: var(--ink-2);
   text-wrap: pretty;
+}
+
+.post-head {
+  padding-bottom: 2.5rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+@container page (width < 48rem) {
+  .post-main > * + *,
+  .post-main > .back + * {
+    margin-top: 1.5rem;
+  }
+
+  .post-head .title,
+  .post-desc {
+    margin-top: 1rem;
+  }
+
+  .post-head {
+    padding-bottom: 1.5rem;
+  }
 }
 
 .post-cover img {
   width: 100%;
   height: auto;
-  border: 1px solid var(--rule);
 }
 
 .post-cover figcaption {
@@ -426,10 +436,14 @@ details[open] .toc-chevron {
   color: var(--ink-3);
 }
 
+.post-main > .post-tags-end {
+  margin-top: 3.5rem;
+}
+
 .post-nav {
   display: grid;
   gap: 1.5rem;
-  padding-top: 2rem;
+  padding-top: 1.5rem;
   border-top: 1px solid var(--rule);
 }
 
@@ -440,6 +454,7 @@ details[open] .toc-chevron {
 
   .post-nav .next {
     text-align: right;
+    grid-column: 2;
   }
 }
 
@@ -452,70 +467,6 @@ details[open] .toc-chevron {
   display: block;
   margin-top: 0.25rem;
   text-wrap: balance;
-}
-
-.post-end {
-  color: var(--ink-2);
-}
-
-/* Home: "currently" ------------------------------------------------------- */
-
-.currently {
-  display: grid;
-  grid-template-columns: 6.5rem minmax(0, 1fr);
-  gap: 0.5rem 1rem;
-  padding-block: 1rem;
-  border-bottom: 1px solid var(--rule);
-}
-
-.currently dt {
-  color: var(--ink-3);
-}
-
-.currently dd {
-  color: var(--ink-2);
-}
-
-@media (max-width: 520px) {
-  .currently {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-
-  .currently dd {
-    margin-bottom: 0.6rem;
-  }
-}
-
-.featured {
-  display: block;
-  padding-block: 1.25rem 1.5rem;
-  border-top: 1px solid var(--rule);
-}
-
-.featured-meta {
-  display: flex;
-  align-items: baseline;
-  gap: 0.6rem;
-}
-
-/* A small square tag, in the accent: the one thing on the page that says
-   "start here". */
-.pill {
-  display: inline-block;
-  padding: 0.05rem 0.5rem;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-}
-
-.featured-title {
-  margin-top: 0.4rem;
-  display: block;
-}
-
-.featured .log-desc {
-  display: block;
-  margin-top: 0.6rem;
 }
 
 /* Notes: the text sits inline in the list --------------------------------- */
@@ -593,29 +544,20 @@ a.log-date:is(:hover, :focus-visible) {
 
 .now-list {
   list-style: none;
-  color: var(--ink-2);
 }
 
 .now-list li {
-  display: flex;
-  gap: 0.75rem;
-  align-items: baseline;
-}
-
-.now-list li + li {
-  margin-top: 0.5rem;
-}
-
-.now-list li::before {
-  content: "→";
-  flex-shrink: 0;
-  color: var(--ink-3);
-}
-
-.now-section {
-  padding-bottom: 0.25rem;
-  margin-bottom: 0.75rem;
+  padding-block: 1rem;
   border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+}
+
+.page-head .quip {
+  max-width: 30em;
+}
+
+.page-head .updated {
+  margin-top: 1rem;
   color: var(--ink-3);
 }
 
@@ -627,5 +569,8 @@ a.log-date:is(:hover, :focus-visible) {
 }
 
 .project-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   padding-block: 0.25rem;
 }

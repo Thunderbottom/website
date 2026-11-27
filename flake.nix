@@ -101,6 +101,8 @@
           buildInputs = with pkgs; [
             bun
             stdenv.cc.cc.lib
+            playwright-mcp
+            nodejs
           ];
 
           shellHook = ''

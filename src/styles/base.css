@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BASE: reset, document, shared primitives
+   BASE: reset, the page grid, header, footer, shared primitives
    ========================================================================== */
 
 *,
@@ -10,7 +10,9 @@
 
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 5rem;
+  /* The scrollbar gutter shows the root background, not the body's. */
+  background: var(--bg);
+  scroll-padding-top: calc(var(--header-height, 4rem) + 1rem);
   overflow-y: scroll;
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
@@ -27,6 +29,12 @@ body {
   font-optical-sizing: auto;
   font-kerning: normal;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Layout breakpoints are container queries in rem against the page, so
+     enlarged text gets the narrow layout instead of a squeezed wide one. */
+  container: page / inline-size;
+  /* Only ever breaks a word that cannot fit (a long title at 200% text). */
+  overflow-wrap: break-word;
 }
 
 h1,
@@ -112,7 +120,7 @@ button {
   padding: 0.5rem 1rem;
   background: var(--ink);
   color: var(--bg);
-  transform: translateY(-100%);
+  transform: translateY(calc(-100% - 4px));
   transition: transform 150ms ease;
 }
 
@@ -120,48 +128,56 @@ button {
   transform: translateY(0);
 }
 
-/* Headings ---------------------------------------------------------------- */
-
 h1,
 h2,
 h3 {
   text-wrap: balance;
 }
 
-h1,
-h2,
-h3,
-h4 {
-  color: var(--ink);
-}
+/* The page grid ------------------------------------------------------------
 
-/* Layout ------------------------------------------------------------------ */
+   Every page, the header and the footer are a .wrap. Narrow: one column, the
+   reading measure, centred. Wide: margin | text | side, and nothing moves
+   between pages. Children sit in the text column unless they ask otherwise.
 
-/* The one shell. The header, the footer and every page use this width, so
-   nothing shifts when you move between pages. */
+   Named lines on both layouts, so placement rules never need a breakpoint:
+   margin / main / side, and their -start/-end lines. */
 .wrap {
+  display: grid;
+  grid-template-columns:
+    [margin-start main-start side-start] minmax(0, 1fr)
+    [margin-end main-end side-end];
+  align-content: start;
   width: 100%;
   max-width: var(--measure);
   margin-inline: auto;
-  padding-inline: max(1rem, env(safe-area-inset-left));
-  padding-right: max(1rem, env(safe-area-inset-right));
+  padding-inline: max(var(--pad), env(safe-area-inset-left))
+    max(var(--pad), env(safe-area-inset-right));
 }
 
-@media (min-width: 640px) {
+.wrap > * {
+  grid-column: main;
+  min-width: 0;
+}
+
+@container page (min-width: 72rem) {
   .wrap {
-    padding-inline: max(1.5rem, env(safe-area-inset-left));
-    padding-right: max(1.5rem, env(safe-area-inset-right));
+    max-width: var(--shell);
+    grid-template-columns:
+      [margin-start] var(--margin)
+      [margin-end] var(--gutter)
+      [main-start] minmax(0, var(--text))
+      [main-end] var(--gutter-side)
+      [side-start] minmax(0, 1fr)
+      [side-end];
   }
 }
 
-/* A gallery breaks out of the reading column. The header and page title keep
-   the narrow shell, so they still line up from page to page. */
-.wrap-wide {
-  max-width: 72rem;
-}
-
-.wrap + .wrap-wide {
-  margin-top: 3.5rem;
+/* A wrapper that passes the page grid through to its children. */
+.subgrid {
+  grid-column: margin-start / side-end;
+  display: grid;
+  grid-template-columns: subgrid;
 }
 
 .stack > * + * {
@@ -176,69 +192,89 @@ h4 {
   --gap: 3.5rem;
 }
 
-main {
-  flex: 1;
-  padding-top: calc(5.5rem + env(safe-area-inset-top, 0px));
-  padding-bottom: 4rem;
-}
-
-.stack-lg {
-  --gap: 3.5rem;
-}
-
-@media (min-width: 640px) {
+@container page (min-width: 48rem) {
   .stack-lg {
-    --gap: 4rem;
+    --gap: 6rem;
   }
 }
 
-/* Annotations: the lowercase mono voice used for labels and metadata ------ */
-
-.label,
-.meta {
-  color: var(--ink-3);
+main {
+  flex: 1;
+  padding-top: 2rem;
+  padding-bottom: 3rem;
 }
 
-.meta {
-  color: var(--ink-2);
+@container page (min-width: 48rem) {
+  main {
+    padding-top: 5rem;
+  }
 }
 
-/* A heading with its own hairline: "Writing", "Projects", or a year. */
-.section-head,
-.year-head {
+/* Bands: a label in the margin, the content beside it --------------------
+
+   On a wide screen the label rides down the margin while you read its
+   section; on a phone it sits above, with its link on the right. */
+.band {
+  grid-column: margin-start / side-end;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 1.25rem;
+}
+
+.band-label {
+  grid-column: margin;
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.6rem;
+  gap: 0.25rem 1rem;
+  padding-bottom: 0.75rem;
   border-bottom: 1px solid var(--rule);
 }
 
-.section-head a {
+.band-body {
+  grid-column: main-start / side-end;
+  min-width: 0;
+}
+
+.band-label h2 {
+  color: var(--ink);
+}
+
+.band-label a {
   color: var(--ink-2);
 }
 
-.section-head + .log,
-.year-head + .log,
-.section-head + .featured {
-  border-top: 0;
+.count {
+  margin-left: 0.5rem;
+  color: var(--ink-3);
 }
 
-/* Links ------------------------------------------------------------------- */
+@container page (min-width: 72rem) {
+  .band-label {
+    position: sticky;
+    top: calc(var(--header-height, 4rem) + 1.5rem);
+    align-self: start;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0.25rem 0 0;
+    border: 0;
+  }
+
+  .band-body {
+    padding-top: 0.25rem;
+    border-top: 1px solid var(--rule);
+  }
+}
+
+/* Links --------------------------------------------------------------- */
 
 .link,
 .prose a,
-.site-nav a:not([aria-current="page"]) {
+.site-nav a {
   transition:
-    background-color 150ms ease-out,
-    color 150ms ease-out;
-}
-
-.link-underline {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-decoration-color: var(--rule-strong);
-  text-underline-offset: 0.2em;
+    color 150ms ease-out,
+    text-decoration-color 150ms ease-out;
 }
 
 .link-ext {
@@ -261,22 +297,23 @@ main {
   transition: color 150ms ease;
 }
 
-/* Header, footer ---------------------------------------------------------- */
+/* Header ------------------------------------------------------------------ */
 
 .site-header {
-  position: fixed;
-  inset: 0 0 auto 0;
+  position: sticky;
+  top: 0;
   z-index: 50;
   padding-block: 0.5rem;
   padding-top: max(0.5rem, env(safe-area-inset-top));
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
   border-bottom: 1px solid var(--rule);
-  backdrop-filter: blur(16px) saturate(1.3);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.2);
 }
 
 .site-header .row {
+  grid-column: margin-start / side-end;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0 0.25rem;
 }
@@ -290,57 +327,35 @@ main {
 
 .site-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.25rem;
 }
 
 .site-nav a {
-  padding: 0.5rem 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding-inline: 0.6rem;
+  color: var(--ink-2);
   white-space: nowrap;
 }
 
-.site-nav a[aria-current="page"] {
-  color: var(--accent);
-}
-
-/* Phones: the same sticky glass header, on one row. The brand sits left; the
-   links and the theme switch sit together on the right with even gaps, each
-   link at least 44px tall. Below 350px the links drop to a second row rather
-   than overflow. */
 @media (max-width: 639px) {
-  .site-nav {
-    flex: 0 0 auto;
-    gap: 0;
-  }
-
   .site-nav a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    padding-inline: clamp(0.3rem, 2vw, 0.55rem);
-  }
-
-  .site-header .theme-toggle {
-    width: 2.25rem;
-    margin-right: -0.625rem;
+    padding-inline: 0.3rem;
   }
 }
 
-@media (max-width: 349px) {
-  .site-header .row {
-    flex-wrap: wrap;
-  }
-
-  .site-nav {
+@container page (width < 34rem) {
+  .site-nav:has(a) {
     order: 3;
     flex-basis: 100%;
     justify-content: space-between;
-    /* Line the first and last link text up with the column edges. */
-    margin-inline: calc(-1 * clamp(0.3rem, 2vw, 0.55rem));
+    margin-inline: -0.3rem;
   }
 
-  main {
-    padding-top: calc(8rem + env(safe-area-inset-top, 0px));
+  .site-nav a {
+    padding-inline: 0.3rem;
   }
 }
 
@@ -350,15 +365,18 @@ main {
   place-items: center;
   width: 2.75rem;
   height: 2.75rem;
+  flex-shrink: 0;
+  /* The icon, not the 44px hit area, lines up with the column edge. */
+  margin-right: -0.875rem;
   color: var(--ink);
-  transition: color 150ms ease;
+  transition:
+    color 150ms ease,
+    scale 120ms var(--ease);
 }
 
-/* Pull the button out by its own padding so the icon, not the 44px hit area,
-   lines up with the right edge of the content column. */
 @media (min-width: 640px) {
-  .site-header .theme-toggle {
-    margin-right: -0.875rem;
+  .theme-toggle {
+    margin-left: 0.5rem;
   }
 }
 
@@ -381,60 +399,142 @@ main {
   transform: none;
 }
 
-/* The footer sits in the same column as everything else: a hairline like the
-   section rules, then the links, then the small print. Same on every device. */
+/* Footer: the colophon. A book ends quietly; so does every page. -------- */
+
 .site-footer {
-  margin-top: 4rem;
-  margin-bottom: 2.5rem;
+  margin-top: 2.5rem;
+  /* Let the last footer line scroll completely above the corner utility. */
+  margin-bottom: calc(2rem + max(44px, 2.75rem));
   padding-bottom: env(safe-area-inset-bottom, 0px);
+  color: var(--ink-2);
 }
 
-.footer-inner {
-  display: grid;
-  gap: 1.25rem;
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--rule);
-}
-
-.site-footer nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1.5rem;
-}
-
-.site-footer nav a {
-  display: inline-block;
-  padding-block: 0.5rem;
+@container page (min-width: 48rem) {
+  .site-footer {
+    margin-top: 5rem;
+  }
 }
 
 .colophon {
-  color: var(--ink-3);
-  max-width: 52ch;
+  grid-column: margin-start / side-end;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: 0.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
 }
+
+.colophon-year {
+  grid-column: margin;
+  color: var(--ink-3);
+}
+
+.colophon-body {
+  grid-column: main-start / side-end;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.colophon nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.colophon nav a {
+  display: inline-block;
+  padding-block: 0.5rem;
+  color: var(--ink);
+}
+
+/* Back to top ------------------------------------------------------------- */
 
 .to-top {
   position: fixed;
-  left: 50%;
-  bottom: calc(3rem + env(safe-area-inset-bottom, 0px));
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
   z-index: 40;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  min-width: 44px;
   min-height: 44px;
-  padding: 0 1rem;
-  background: var(--bg-sunk);
-  border: 1px solid var(--rule);
+  padding: 0;
+  background: var(--bg);
+  border: 1px solid transparent;
   color: var(--ink-2);
-  white-space: nowrap;
-  transform: translate(-50%, 0.5rem);
   opacity: 0;
   pointer-events: none;
   transition:
-    opacity 200ms ease,
-    transform 200ms ease,
+    opacity 160ms var(--ease),
+    scale 120ms var(--ease),
     background-color 150ms ease,
     color 150ms ease,
     border-color 150ms ease;
+}
+
+/* A genuine empty gutter, aligned with the TOC on wide articles. Geometry is
+   measured rather than guessed from viewport width, including enlarged text. */
+.to-top[data-docked="true"] {
+  left: var(--to-top-left);
+  right: auto;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.to-top:is(:hover, :focus-visible) {
+  color: var(--ink);
+  border-color: var(--control);
+}
+
+/* The label is available on demand, not permanent reading-page furniture.
+   Its bridge keeps it hoverable; Escape dismisses it without moving focus. */
+.to-top-tooltip {
+  position: absolute;
+  inset-inline-end: 0;
+  bottom: calc(100% + 0.5rem);
+  padding: 0.35rem 0.5rem;
+  max-width: calc(100vw - 2rem);
+  background: var(--bg);
+  border: 1px solid var(--control);
+  color: var(--ink);
+  white-space: nowrap;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.to-top-tooltip::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 0.5rem;
+}
+
+.to-top[data-docked="true"] .to-top-tooltip {
+  inset-inline-end: auto;
+  inset-inline-start: calc(100% + 0.5rem);
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.to-top[data-docked="true"] .to-top-tooltip::after {
+  inset: 0 auto 0 auto;
+  inset-inline-end: 100%;
+  width: 0.5rem;
+  height: auto;
+}
+
+.to-top:focus-visible:not([data-tooltip-dismissed]) .to-top-tooltip {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .to-top:hover:not([data-tooltip-dismissed]) .to-top-tooltip {
+    visibility: visible;
+    pointer-events: auto;
+  }
 }
 
 /* Reading progress: an accent stroke that runs clockwise round the button. */
@@ -449,52 +549,35 @@ main {
 
 .to-top-ring rect {
   fill: none;
-  stroke: var(--accent);
-  stroke-width: 2;
+  stroke: color-mix(in srgb, var(--accent) 60%, var(--ink-3));
+  stroke-width: 1;
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
 }
 
-/* A keyboard user tabbing to it should always see it. */
 .to-top:focus-visible {
   opacity: 1;
-  transform: translate(-50%, 0);
   pointer-events: auto;
+  transition: none;
 }
 
 .to-top[data-visible="true"] {
   opacity: 1;
-  transform: translate(-50%, 0);
   pointer-events: auto;
 }
 
-@media (max-width: 639px) {
-  .to-top {
-    left: auto;
-    right: max(1rem, env(safe-area-inset-right, 0px));
-    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-    transform: translateY(0.5rem);
-  }
-
-  .to-top[data-visible="true"],
-  .to-top:focus-visible {
-    transform: none;
-  }
-}
-
-/* Rules and rows: the ledger look ----------------------------------------- */
+/* Rows: the ledger ------------------------------------------------------- */
 
 .log {
   list-style: none;
-  border-top: 1px solid var(--rule);
 }
 
 .log-row {
   display: grid;
   grid-template-columns: 6.5rem minmax(0, 1fr);
-  column-gap: 1rem;
+  column-gap: 1.5rem;
   align-items: baseline;
-  padding-block: 0.9rem;
+  padding-block: 1.1rem;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -505,30 +588,21 @@ main {
 .log-title {
   display: block;
   color: var(--ink);
-  text-wrap: balance;
-}
-
-.log-desc {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  margin-top: 0.3rem;
-  max-width: 60ch;
-  color: var(--ink-2);
   text-wrap: pretty;
 }
 
-.log-desc.full {
-  display: block;
-  overflow: visible;
+.log-desc {
+  margin-top: 0.35rem;
+  max-width: 62ch;
+  color: var(--ink-2);
+  text-wrap: pretty;
 }
 
 .log-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 0.75rem;
-  margin-top: 0.45rem;
+  gap: 0 0.9rem;
+  margin-top: 0.5rem;
   color: var(--ink-3);
 }
 
@@ -538,10 +612,9 @@ main {
   }
 
   .log-date {
-    margin-bottom: 0.1rem;
+    margin-bottom: 0.2rem;
   }
 
-  /* A date range has room to sit on one line here. */
   .log-date br {
     display: none;
   }
@@ -549,8 +622,8 @@ main {
 
 .tag {
   display: inline-block;
-  padding: 0.05rem 0.5rem;
-  border: 1px solid var(--control);
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--rule-strong);
   color: var(--ink-2);
 }
 
@@ -563,13 +636,13 @@ main {
 a.tag-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   min-height: 44px;
-  padding: 0 0.75rem;
+  padding: 0 0.9rem;
   border: 1px solid var(--control);
   color: var(--ink-2);
   transition:
-    background-color 150ms ease,
+    border-color 150ms ease,
     color 150ms ease;
 }
 
@@ -577,47 +650,77 @@ a.tag-link span {
   color: var(--ink-3);
 }
 
-/* The current filter (All / Blog / Notes) is marked in the accent, the same
-   "you are here" colour as the nav and the "latest" tag. */
-a.tag-link[aria-current="page"] {
+a.tag-link:is(:hover, :focus-visible) {
   border-color: var(--accent);
-  color: var(--accent);
+  color: var(--ink);
+}
+
+a.tag-link[aria-current="page"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--bg);
+}
+
+a.tag-link[aria-current="page"] span {
+  color: inherit;
+}
+
+/* What a thing is, before what it says: "2025-06-04 / 5 MIN READ". */
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  color: var(--ink-3);
+}
+
+.eyebrow > * + *::before {
+  content: "/";
+  margin-right: 0.75rem;
+  color: var(--rule-strong);
+}
+
+/* Page heads ------------------------------------------------------------- */
+
+.page-head {
+  grid-column: main-start / side-end;
+}
+
+.page-head > * + * {
+  margin-top: 1.25rem;
 }
 
 .page-head .sub {
-  margin-top: 0.75rem;
-}
-
-.empty {
-  padding-block: 3rem;
+  max-width: 34em;
   color: var(--ink-2);
-}
-
-.to-top .up {
-  transform: rotate(90deg);
-}
-
-.quip {
-  margin-top: 0.75rem;
-  color: var(--ink-3);
 }
 
 .head-row {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  flex-direction: column;
+  gap: 1.5rem;
 }
 
 .head-links {
   display: flex;
-  gap: 1rem;
-  padding-bottom: 0.35rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  color: var(--ink-2);
 }
 
-/* Tech stack on a project: the same boxed tags as elsewhere, kept close. */
-.log-tags-boxed {
-  gap: 0.35rem;
-  margin-top: 0.6rem;
+.empty {
+  padding-block: 2rem;
+  color: var(--ink-2);
+}
+
+.label {
+  color: var(--ink-3);
+}
+
+.meta {
+  color: var(--ink-2);
+}
+
+.quip {
+  color: var(--ink-2);
 }

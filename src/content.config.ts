@@ -1,4 +1,5 @@
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
+import { z } from "astro/zod";
 import { glob, file } from "astro/loaders";
 
 const blogCollection = defineCollection({
@@ -17,7 +18,7 @@ const blogCollection = defineCollection({
     toc: z.boolean().optional(),
     last_modified_at: z.string().or(z.date()).optional(),
     wordCount: z.number().optional(),
-    extra: z.record(z.any()).optional(),
+    extra: z.record(z.string(), z.any()).optional(),
   }),
 });
 
@@ -52,9 +53,9 @@ const projectsCollection = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.string().or(z.date()),
-    repoURL: z.string().url().optional(),
-    websiteURL: z.string().url().optional(),
-    demoURL: z.string().url().optional(),
+    repoURL: z.url().optional(),
+    websiteURL: z.url().optional(),
+    demoURL: z.url().optional(),
     tags: z.array(z.string()).optional(),
   }),
 });
@@ -63,8 +64,16 @@ const projectsCollection = defineCollection({
 const pagesCollection = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/pages" }),
   schema: z.object({
+    /** The big statement at the top. Defaults to the site's NAME. */
+    headline: z.string().optional(),
+    /** A few words after your name above it: a role, a city. */
+    tagline: z.string().optional(),
     quote: z.string().optional(),
     quoteLang: z.string().optional(),
+    /** What the quote means, for readers who do not speak its language. */
+    quoteTranslation: z.string().optional(),
+    /** An IANA time zone (`Europe/Madrid`). Adds a live "local time" line to the byline. */
+    timezone: z.string().optional(),
   }),
 });
 
@@ -73,6 +82,8 @@ const nowCollection = defineCollection({
   loader: file("src/content/now.yaml"),
   schema: z.object({
     quip: z.string().optional(),
+    /** When you last reviewed this page (YYYY-MM-DD). Shown under the title. */
+    updated: z.coerce.date().optional(),
     sections: z.array(
       z.object({
         title: z.string(),

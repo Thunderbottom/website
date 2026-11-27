@@ -3,11 +3,12 @@ import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import PageHeader from "@components/PageHeader.astro";
 import BackToPrev from "@components/BackToPrev.astro";
-import { WRITING_HOME } from "@lib/config";
+import { NAVIGATION, WRITING_HOME } from "@lib/config";
 import { tagToSlug } from "@lib/utils";
 import { getWriting, itemTags } from "@lib/writing";
 
 const writing = await getWriting();
+const writingNav = NAVIGATION.find(({ url }) => url === WRITING_HOME);
 
 const tagMap = new Map<string, number>();
 for (const item of writing) {
@@ -23,22 +24,22 @@ const sortedTags = [...tagMap.entries()].sort(
 
 <PageLayout title="Tags" description="Browse writing by tag">
   <Container class="stack">
-    {WRITING_HOME && <BackToPrev href={WRITING_HOME}>Writing</BackToPrev>}
+    {writingNav && (
+      <BackToPrev href={writingNav.url}>{writingNav.name}</BackToPrev>
+    )}
     <PageHeader title="Tags" />
 
-    {
-      sortedTags.length > 0 ? (
-        <div class="tag-list">
-          {sortedTags.map(([tag, count]) => (
-            <a href={`/tags/${tagToSlug(tag)}/`} class="tag-link">
-              {tag}
-              <span>{count}</span>
-            </a>
-          ))}
-        </div>
-      ) : (
-        <p class="empty">No tags yet.</p>
-      )
-    }
+    {sortedTags.length > 0 ? (
+      <div class="tag-list">
+        {sortedTags.map(([tag, count]) => (
+          <a href={`/tags/${tagToSlug(tag)}/`} class="tag-link">
+            {tag}
+            <span>{count}</span>
+          </a>
+        ))}
+      </div>
+    ) : (
+      <p class="empty">No tags yet.</p>
+    )}
   </Container>
 </PageLayout>

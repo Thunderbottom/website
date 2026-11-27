@@ -1,5 +1,6 @@
 # The /now page, and the "Now" block on the homepage (which shows the first
 # item of each section). Items are plain text; use [text](url) for links.
+# Optional: add `updated: 2026-11-27` under `id` to show when you last reviewed this page.
 - id: now
   quip: "Here lieth a liste, certes in no certaine ordre or prioritie, of that which I might be about in this presente houre"
   sections:

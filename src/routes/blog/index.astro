@@ -23,20 +23,19 @@ const counts = {
       <div class="head-row">
         <PageHeader title={BLOG.TITLE} description={BLOG.DESCRIPTION} />
         <div class="head-links">
-          <Link href="/rss.xml">RSS</Link>
-          <Link href="/tags">Tags <span class="arrow">→</span></Link>
+          {posts.length > 0 && <Link href="/rss.xml">RSS</Link>}
+          <Link href="/tags">
+            Tags <span class="arrow">→</span>
+          </Link>
         </div>
       </div>
-      {
-        FEATURES.blog && FEATURES.notes && (
-          <WritingTabs current="blog" counts={counts} />
-        )
-      }
+      {FEATURES.blog && FEATURES.notes && (
+        <WritingTabs current="blog" counts={counts} />
+      )}
     </div>
 
     <WritingList
       items={posts.map((entry) => ({ kind: "post" as const, entry }))}
-      unit="post"
       empty="No posts yet."
     />
   </Container>

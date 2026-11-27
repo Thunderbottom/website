@@ -1,11 +1,7 @@
-import getReadingTime from "reading-time";
-
-/**
- * Estimate reading time from a raw Markdown/MDX body.
- */
+/** Reading time from a raw Markdown/MDX body, at 200 words a minute. */
 export function getBodyReadingTime(body?: string): string {
-  if (!body) return "1 min read";
-  return getReadingTime(body).text;
+  const words = body?.split(/\s+/).filter(Boolean).length ?? 0;
+  return `${Math.max(1, Math.ceil(words / 200))} min read`;
 }
 
 function extractDate(item: {

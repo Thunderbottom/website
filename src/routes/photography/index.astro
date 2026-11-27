@@ -18,16 +18,15 @@ const cameras = collectFacets(photos, "camera");
 <PageLayout
   title={PHOTOGRAPHY.TITLE}
   description={PHOTOGRAPHY.DESCRIPTION}
-  keywords="photography, photos, art, creative, visual"
   jsonLd={generateImageStructuredData(photos)}
 >
-  <Container class="stack stack-md">
-    <PageHeader
-      title={PHOTOGRAPHY.TITLE}
-      description={PHOTOGRAPHY.DESCRIPTION}
-    />
-    {
-      cameras.length > 1 && (
+  <Container class="stack stack-lg">
+    <div class="stack stack-md">
+      <PageHeader
+        title={PHOTOGRAPHY.TITLE}
+        description={PHOTOGRAPHY.DESCRIPTION}
+      />
+      {cameras.length > 1 && (
         <nav class="tag-list" aria-label="Filter by camera">
           {cameras.map(({ facet, photos }) => (
             <a href={facetHref("camera", facet)} class="tag-link">
@@ -35,11 +34,8 @@ const cameras = collectFacets(photos, "camera");
             </a>
           ))}
         </nav>
-      )
-    }
-  </Container>
-
-  <Container wide>
+      )}
+    </div>
     <PhotoGrid photos={photos} />
   </Container>
 </PageLayout>

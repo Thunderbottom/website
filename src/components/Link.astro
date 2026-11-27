@@ -14,6 +14,11 @@ const {
   ...rest
 } = Astro.props;
 
+// Prettier puts a component's children on their own lines; trimmed here so
+// that whitespace never renders as a gap before following punctuation
+// ("photographer ,").
+const content = (await Astro.slots.render("default")).trim();
+
 // One unbroken string: whitespace between the icon and the screen-reader
 // text would render as a visible gap before following punctuation.
 const EXTERNAL_ICON =
@@ -25,5 +30,6 @@ const EXTERNAL_ICON =
   target={external ? "_blank" : undefined}
   rel={external ? "noopener noreferrer" : undefined}
   class:list={["link", underline && "link-underline", className]}
-  {...rest}><slot /><Fragment set:html={external ? EXTERNAL_ICON : ""} /></a
->
+  set:html={content + (external ? EXTERNAL_ICON : "")}
+  {...rest}
+/>

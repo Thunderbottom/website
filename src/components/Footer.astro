@@ -3,16 +3,24 @@ import Container from "@components/Container.astro";
 import Link from "@components/Link.astro";
 import { SITE, SOCIALS } from "@lib/config";
 import { FEATURES } from "@site";
+import { getWritingCounts, writingFeeds } from "@lib/writing";
 
+const feeds = writingFeeds(await getWritingCounts());
 const currentYear = new Date().getFullYear();
+const made = FEATURES.photography ? "Written and photographed" : "Written";
 ---
 
 <footer class="site-footer" aria-label="Site footer">
   <Container>
-    <div class="footer-inner">
-      <nav aria-label="Contact and feeds">
-        {
-          SOCIALS.map((social) => (
+    <div class="colophon">
+      <p class="colophon-year">© {currentYear}</p>
+      <div class="colophon-body">
+        <p>
+          {made} by {SITE.NAME}. Set in Playfair, Schibsted Grotesk and Commit
+          Mono.
+        </p>
+        <nav aria-label="Contact, elsewhere and feeds">
+          {SOCIALS.map((social) => (
             <Link
               href={social.href}
               aria-label={`${SITE.NAME} on ${social.name}`}
@@ -20,19 +28,14 @@ const currentYear = new Date().getFullYear();
             >
               {social.name}
             </Link>
-          ))
-        }
-        {FEATURES.resume && <Link href="/resume">Resume</Link>}
-        {FEATURES.blog && <Link href="/rss.xml">RSS</Link>}
-      </nav>
-
-      <div class="colophon">
-        <p>&copy; {currentYear} {SITE.NAME}</p>
-        <p>
-          Set in Source Serif 4, Atkinson Hyperlegible Next, and Commit Mono.<br
-          />
-          Built with Astro.
-        </p>
+          ))}
+          {FEATURES.resume && <Link href="/resume">Resume</Link>}
+          {feeds.map((feed) => (
+            <Link href={feed.href}>
+              {feeds.length > 1 ? `${feed.label} RSS` : "RSS"}
+            </Link>
+          ))}
+        </nav>
       </div>
     </div>
   </Container>

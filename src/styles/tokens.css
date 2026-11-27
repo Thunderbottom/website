@@ -1,95 +1,74 @@
 /* ==========================================================================
    TOKENS
-   Fonts and the type scale. Colours are not here: they come from THEME in
-   site.config.ts and are written into the page as custom properties (see
-   src/lib/theme.ts). One accent, used only to annotate: active states,
-   sidenote numbers, anchors, selection, progress. Everything else is ink on
-   paper.
+   Type, scale and the page grid. Colours come from THEME in site.config.ts
+   (written into the page by src/lib/theme.ts): paper, ink, and one vermilion
+   accent used only to annotate.
    ========================================================================== */
 
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("/fonts/source-serif-4/source-serif-4-latin-wght-normal.woff2")
-    format("woff2");
-  font-weight: 200 900;
-  font-style: normal;
-  font-display: swap;
-}
+/* Three families, one job each (all SIL OFL, subset to Latin). Their files and
+   fallback stacks are declared in astro.config.mjs, which makes them the
+   variables --serif, --sans and --mono:
 
-@font-face {
-  font-family: "Source Serif 4";
-  src: url("/fonts/source-serif-4/source-serif-4-latin-wght-italic.woff2")
-    format("woff2");
-  font-weight: 200 900;
-  font-style: italic;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Atkinson Hyperlegible Next";
-  src: url("/fonts/atkinson-hyperlegible-next/atkinson-hyperlegible-next-variable.woff2")
-    format("woff2");
-  font-weight: 1 999;
-  font-display: swap;
-  size-adjust: 100.06%;
-}
-
-@font-face {
-  font-family: "Commit Mono";
-  src: url("/fonts/commit-mono/CommitMono-400-Regular.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+   Playfair            names things (see typography.css). Weights 500-700
+                       and its optical-size axis: a delicate display face at
+                       120px, a sturdier, heavier one at 20px (77 KB).
+   Schibsted Grotesk   reading and interface. A newspaper grotesque: open
+                       apertures, a tailed l, distinct I/l/1. Weights 400-600.
+   Commit Mono         metadata: dates, counts, code, camera settings. */
 
 :root {
-  --serif: "Source Serif 4", "Iowan Old Style", Charter, Georgia, serif;
-  --sans: "Atkinson Hyperlegible Next", system-ui, sans-serif;
-  --mono: "Commit Mono", "SF Mono", Monaco, Menlo, monospace;
-
-  --measure: 42rem;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* The page grid (see .wrap in base.css). On wide screens every page has
+     the same four columns:
+
+       | margin 13 | 3 | text 38 | 2 | side 12 |     = 68rem, plus padding
+
+     The margin holds labels, years, dates and the table of contents; the
+     text column holds what you read; the side column holds sidenotes, and
+     anything that wants more room spans text + side. On narrow screens the
+     columns collapse into the text column. */
+  --pad: clamp(1rem, 4vw, 2rem);
+  --margin: 13rem;
+  --gutter: 3rem;
+  --text: 38rem;
+  --gutter-side: 2rem;
+  --shell: calc(68rem + 2 * var(--pad));
+  --measure: calc(var(--text) + 2 * var(--pad));
 }
 
 /* ==========================================================================
    TYPE TOKENS
-   The whole type system. typography.css is the only file that sets font
-   family, size, weight, line-height or tracking, and it can only use these.
-
-   Families have one job each:
-     --serif  reading text (post prose, the home lede, standfirsts, captions
-              that are sentences)
-     --sans   headings and interface text
-     --mono   annotation (dates, tags, labels, camera details, nav, code).
-              Commit Mono ships a single weight, so mono never gets one.
-
-   Scale (px at a 16px root): 12 · 14 · 16 · 18 · 20 · 24, plus one fluid step
-   (28-36) used by the h1 of every page: home, posts, indexes, 404. Three
-   weights. Four line-heights.
+   typography.css is the only file that sets font family, size, weight,
+   line-height, tracking, case or style, and it can only use these.
    ========================================================================== */
 
 :root {
-  --text-xs: 0.75rem; /* 12  annotation (mono)            */
-  --text-sm: 0.875rem; /* 14  secondary text, nav, code    */
-  --text-base: 1rem; /* 16  interface text, item titles  */
-  --text-md: 1.125rem; /* 18  reading text                 */
-  --text-lg: 1.25rem; /* 20  lede, standfirst, h3         */
-  --text-xl: 1.5rem; /* 24  section headings, h2         */
-  --text-title: clamp(
-    1.75rem,
-    1.25rem + 2vw,
-    2.25rem
-  ); /* 28-36 every page h1 */
+  --text-xs: 0.75rem; /*  12  mono annotation                  */
+  --text-sm: 0.875rem; /* 14  secondary text, small labels      */
+  --text-ui: 0.9375rem; /* 15 navigation, controls              */
+  --text-base: 1rem; /*   16  interface text                    */
+  --text-md: 1.125rem; /* 18  reading text, item titles         */
+  --text-lg: 1.3125rem; /* 21 lede, captions, small headings   */
+  --text-item: 1.4375rem; /* 23 names in writing and project lists */
+  --text-xl: 1.75rem; /*  28  h2 in an article, margin labels   */
+  --text-2xl: clamp(1.75rem, 1.35rem + 1.4vw, 2.375rem); /* 28-38 */
+  --text-headline: clamp(2.25rem, 1.55rem + 2.4vw, 3.5rem); /* 36-56 */
+  --text-title: clamp(2.75rem, 1.6rem + 4vw, 4.75rem); /* 44-76 */
+  --text-display: clamp(3rem, 0.9rem + 7.2vw, 7.75rem); /* 48-124 */
 
   --w-regular: 400;
+  --w-medium: 500;
   --w-semibold: 600;
-  --w-heavy: 800;
+  --w-strong: 650;
 
-  --lh-tight: 1.1; /* display, titles           */
-  --lh-snug: 1.25; /* headings, item titles     */
-  --lh-normal: 1.5; /* interface text, mono      */
-  --lh-relaxed: 1.7; /* reading text              */
+  --lh-display: 0.96;
+  --lh-tight: 1.08;
+  --lh-snug: 1.3;
+  --lh-normal: 1.5;
+  --lh-relaxed: 1.7;
 
-  --track-display: -0.02em;
+  --track-display: -0.03em;
+  --track-title: -0.02em;
   --track-heading: -0.01em;
 }

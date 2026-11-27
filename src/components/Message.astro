@@ -7,9 +7,7 @@ const { type = "note" } = Astro.props;
 ---
 
 <div class="message">
-  <p class="message-title">
-    {type}
-  </p>
+  <p class="message-title">{type}</p>
   <div class="message-content">
     <slot />
   </div>

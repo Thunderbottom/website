@@ -5,6 +5,7 @@ import Container from "@components/Container.astro";
 import BackToPrev from "@components/BackToPrev.astro";
 import Message from "@components/Message.astro";
 import Sidenote from "@components/Sidenote.astro";
+import Chart from "@components/Chart.astro";
 import FormattedDate from "@components/FormattedDate.astro";
 import { NOTES, SITE, formatDate } from "@lib/config";
 import { parseTags, tagToSlug } from "@lib/utils";
@@ -60,54 +61,46 @@ const jsonLd = {
   <Container class="stack">
     <BackToPrev href="/notes">{NOTES.TITLE}</BackToPrev>
 
-    <header>
-      {
-        entry.data.title && (
-          <div class="post-meta">
-            <FormattedDate date={entry.data.date} />
-          </div>
-        )
-      }
-      <h1 class="title" style={entry.data.title ? "margin-top: 0.75rem" : ""}>
-        {title}
-      </h1>
+    <header class="post-head">
+      {entry.data.title && (
+        <p class="eyebrow">
+          <FormattedDate date={entry.data.date} />
+        </p>
+      )}
+      <h1 class="title">{title}</h1>
     </header>
 
     <article class="prose">
-      <Content components={{ Message, Sidenote }} />
+      <Content components={{ Message, Sidenote, Chart }} />
     </article>
 
-    {
-      tags.length > 0 && (
-        <div class="tag-list">
-          {tags.map((tag) => (
-            <a href={`/tags/${tagToSlug(tag)}/`} class="tag-link">
-              {tag}
-            </a>
-          ))}
-        </div>
-      )
-    }
+    {tags.length > 0 && (
+      <div class="tag-list">
+        {tags.map((tag) => (
+          <a href={`/tags/${tagToSlug(tag)}/`} class="tag-link">
+            {tag}
+          </a>
+        ))}
+      </div>
+    )}
 
-    {
-      (newer || older) && (
-        <nav class="post-nav" aria-label="More notes">
-          {older ? (
-            <a href={noteHref(older)} rel="prev">
-              <span class="post-nav-label">← Older</span>
-              <span class="post-nav-title">{noteHeadline(older)}</span>
-            </a>
-          ) : (
-            <span />
-          )}
-          {newer && (
-            <a href={noteHref(newer)} rel="next" class="next">
-              <span class="post-nav-label">Newer →</span>
-              <span class="post-nav-title">{noteHeadline(newer)}</span>
-            </a>
-          )}
-        </nav>
-      )
-    }
+    {(newer || older) && (
+      <nav class="post-nav" aria-label="More notes">
+        {older ? (
+          <a href={noteHref(older)} rel="prev">
+            <span class="post-nav-label">← Older</span>
+            <span class="post-nav-title">{noteHeadline(older)}</span>
+          </a>
+        ) : (
+          <span />
+        )}
+        {newer && (
+          <a href={noteHref(newer)} rel="next" class="next">
+            <span class="post-nav-label">Newer →</span>
+            <span class="post-nav-title">{noteHeadline(newer)}</span>
+          </a>
+        )}
+      </nav>
+    )}
   </Container>
 </PageLayout>

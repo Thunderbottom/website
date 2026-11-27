@@ -38,6 +38,29 @@ export async function getWriting(): Promise<WritingItem[]> {
   return items.sort((a, b) => time(b) - time(a));
 }
 
+export interface WritingCounts {
+  all: number;
+  blog: number;
+  notes: number;
+}
+
+export async function getWritingCounts(): Promise<WritingCounts> {
+  const [posts, notes] = await Promise.all([getPosts(), getNotes()]);
+  return {
+    all: posts.length + notes.length,
+    blog: posts.length,
+    notes: notes.length,
+  };
+}
+
+/** Discover only populated feeds; endpoints still exist for enabled sections. */
+export function writingFeeds(counts: WritingCounts) {
+  return [
+    ...(counts.blog > 0 ? [{ label: "Blog", href: "/rss.xml" }] : []),
+    ...(counts.notes > 0 ? [{ label: "Notes", href: "/notes/rss.xml" }] : []),
+  ];
+}
+
 export const postHref = (post: Post) => `/blog/${post.id}/`;
 export const noteHref = (note: Note) => `/notes/${note.id}/`;
 export const itemHref = (item: WritingItem) =>

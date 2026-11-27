@@ -5,26 +5,36 @@ export interface Props {
 }
 
 const { id, ariaLabel = `Sidenote ${id}` } = Astro.props;
+// Several notes can render inline on one page, each with its own note "1".
+// Scope DOM IDs to this page render without changing the author's numbering.
+Astro.locals.sidenoteIndex = (Astro.locals.sidenoteIndex ?? 0) + 1;
+const inputId = `sidenote-${Astro.locals.sidenoteIndex}-${id}`;
+const contentId = `${inputId}-content`;
 ---
 
 <span class="sidenote-container">
   <label
-    for={`sidenote-${id}`}
+    for={inputId}
     class="sidenote-number sidenote-ref"
     data-footnote-id={id}
     aria-label={ariaLabel}
+    aria-expanded="false"
+    aria-controls={contentId}
     tabindex="0"
-    role="button"></label>
+    role="button"
+  ></label>
   <input
     type="checkbox"
-    id={`sidenote-${id}`}
+    id={inputId}
     class="sidenote-toggle"
     aria-hidden="true"
-    aria-expanded="false"
   />
-  <span class="sidenote" role="note" aria-label={ariaLabel}>
-    <label for={`sidenote-${id}`} class="sidenote-number" data-footnote-id={id}
-    ></label>
+  <span id={contentId} class="sidenote" role="note" aria-label={ariaLabel}>
+    <label for={inputId} class="sidenote-number" data-footnote-id={id}></label>
     <slot />
   </span>
 </span>
+
+<script>
+  import "../scripts/sidenotes";
+</script>

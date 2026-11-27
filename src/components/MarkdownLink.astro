@@ -26,12 +26,10 @@ const path = href.startsWith("/") ? `/${href.split("/")[1]}` : undefined;
 const off = path !== undefined && SECTIONS[path] === false;
 ---
 
-{
-  off ? (
+{off ? (
+  <slot />
+) : (
+  <Link href={href} external={external} underline {...rest}>
     <slot />
-  ) : (
-    <Link href={href} external={external} underline {...rest}>
-      <slot />
-    </Link>
-  )
-}
+  </Link>
+)}

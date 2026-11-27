@@ -76,6 +76,8 @@ export interface ProcessedPhoto {
   };
   body: string;
   images: ImageSet;
+  /** The original file, relative to the project root (for share images). */
+  source: string;
   camera?: Facet;
   lens?: Facet;
   exifRows: ExifRow[];
@@ -101,13 +103,15 @@ async function generatePhotoImages(
   const [thumbnailImage, fullImage] = await Promise.all([
     getImage({
       src: photoImage,
-      width: IMAGE_SETTINGS.THUMBNAIL.WIDTH,
+      width: Math.min(photoImage.width, IMAGE_SETTINGS.THUMBNAIL.WIDTH),
+      widths: [...IMAGE_SETTINGS.THUMBNAIL.WIDTHS],
       format: IMAGE_SETTINGS.THUMBNAIL.FORMAT,
       quality: IMAGE_SETTINGS.THUMBNAIL.QUALITY,
     }),
     getImage({
       src: photoImage,
-      width: IMAGE_SETTINGS.FULL.WIDTH,
+      width: Math.min(photoImage.width, IMAGE_SETTINGS.FULL.WIDTH),
+      widths: [...IMAGE_SETTINGS.FULL.WIDTHS],
       format: IMAGE_SETTINGS.FULL.FORMAT,
       quality: IMAGE_SETTINGS.FULL.QUALITY,
     }),
@@ -242,7 +246,8 @@ async function processPhoto(
   }
 
   const images = await generatePhotoImages(found.image);
-  const exif = await extractExifData(`.${found.path}`);
+  const source = `.${found.path}`;
+  const exif = await extractExifData(source);
   const camera = facetOf(exif.camera);
   const lens = facetOf(exif.lens);
 
@@ -251,10 +256,11 @@ async function processPhoto(
     data: photo.data,
     body: photo.body || "",
     images,
+    source,
     camera,
     lens,
     exifRows: buildExifRows(exif, camera, lens),
-    formattedDate: formatDate(new Date(photo.data.date), "%Y-%m-%d"),
+    formattedDate: formatDate(photo.data.date, "%Y-%m-%d"),
     group: getPhotoGroup(photo.data.date),
   };
 }
@@ -278,6 +284,33 @@ export function getAllPhotos(): Promise<ProcessedPhoto[]> {
   })();
   return allPhotos;
 }
+
+/**
+ * The photos shown on the homepage and in its share image: those named in
+ * SITE.HOMEPAGE_PHOTOS (missing or deleted choices are skipped, which keeps
+ * the template safe to clone), then recent ones, up to NUM_PHOTOS_ON_HOMEPAGE.
+ */
+export async function getHomepagePhotos(): Promise<ProcessedPhoto[]> {
+  const count = Math.min(3, Math.max(0, SITE.NUM_PHOTOS_ON_HOMEPAGE));
+  if (count === 0) return [];
+  const all = await getAllPhotos();
+  const chosen = SITE.HOMEPAGE_PHOTOS.flatMap((id) => {
+    const photo = all.find((photo) => photo.id === id);
+    return photo ? [photo] : [];
+  });
+  return [
+    ...new Map([...chosen, ...all].map((photo) => [photo.id, photo])).values(),
+  ].slice(0, count);
+}
+
+/** "FUJIFILM X-S10, f/2.2": the camera and aperture, for captions. */
+export const photoCaption = (photo: ProcessedPhoto) =>
+  [
+    photo.camera?.name,
+    photo.exifRows.find((row) => row.label === "aperture")?.value,
+  ]
+    .filter(Boolean)
+    .join(", ");
 
 /** Photos grouped by year, in the order given. */
 export function groupByYear(photos: ProcessedPhoto[]) {

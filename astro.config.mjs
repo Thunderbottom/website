@@ -1,15 +1,69 @@
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import mdx from "@astrojs/mdx";
 import sitemap from "@astrojs/sitemap";
-import robotsTxt from "astro-robots-txt";
 import astroExpressiveCode from "astro-expressive-code";
 import compressor from "astro-compressor";
 import features from "./src/integrations/features.ts";
 import { SITE } from "./site.config.ts";
 
+// Fonts are self-hosted files in src/assets/fonts. Astro hashes them for
+// long-lived caching, writes the @font-face rules, builds size-matched
+// fallbacks (no layout shift while loading) and emits the preload links.
+// The CSS variable is the font stack, used as var(--serif) and so on.
+const local = fontProviders.local();
+const FONTS = [
+  {
+    name: "Playfair",
+    cssVariable: "--serif",
+    fallbacks: ["Iowan Old Style", "Palatino Linotype", "Georgia", "serif"],
+    variants: [
+      {
+        src: ["./src/assets/fonts/playfair/playfair.woff2"],
+        weight: "500 700",
+        style: "normal",
+      },
+    ],
+  },
+  {
+    name: "Schibsted Grotesk",
+    cssVariable: "--sans",
+    fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
+    variants: [
+      {
+        src: ["./src/assets/fonts/schibsted-grotesk/schibsted-grotesk.woff2"],
+        weight: "400 600",
+        style: "normal",
+      },
+      {
+        src: [
+          "./src/assets/fonts/schibsted-grotesk/schibsted-grotesk-italic.woff2",
+        ],
+        weight: 400,
+        style: "italic",
+      },
+    ],
+  },
+  {
+    name: "Commit Mono",
+    cssVariable: "--mono",
+    fallbacks: ["ui-monospace", "SF Mono", "Menlo", "monospace"],
+    variants: [
+      {
+        src: ["./src/assets/fonts/commit-mono/commit-mono-latin.woff2"],
+        weight: 400,
+        style: "normal",
+      },
+    ],
+  },
+].map(({ variants, ...font }) => ({
+  ...font,
+  provider: local,
+  options: { variants },
+}));
+
 export default defineConfig({
   site: SITE.URL,
-  output: "static",
+  fonts: FONTS,
 
   integrations: [
     features(),
@@ -35,26 +89,16 @@ export default defineConfig({
         frames: {
           shadowColor: "transparent",
         },
-        codeFontFamily: "Commit Mono, SF Mono, Monaco, Menlo, monospace",
+        codeFontFamily: "var(--mono)",
         codeFontSize: "0.875rem",
         codeLineHeight: "1.5",
         uiFontSize: "0.75rem",
-        uiFontFamily: "Commit Mono, SF Mono, Monaco, Menlo, monospace",
+        uiFontFamily: "var(--mono)",
         borderRadius: "0",
       },
       useThemedScrollbars: false,
     }),
     mdx(),
-    robotsTxt({
-      policy: [
-        {
-          userAgent: "*",
-          allow: "/",
-          disallow: [],
-        },
-      ],
-      sitemap: true,
-    }),
     // /resume is noindex, so it stays out of the sitemap too.
     sitemap({
       filter: (page) => !new URL(page).pathname.startsWith("/resume"),
@@ -69,26 +113,9 @@ export default defineConfig({
     server: {
       host: true,
     },
-    css: {
-      postcss: "./postcss.config.mjs",
-    },
-    build: {
-      // Vite 8 minifies CSS with Lightning CSS by default, which drops the
-      // standard backdrop-filter when a -webkit- one sits beside it (so the
-      // header glass vanished in Chrome and Firefox). esbuild keeps both.
-      cssMinify: "esbuild",
-      minify: "terser",
-      terserOptions: {
-        compress: {
-          drop_console: true,
-        },
-      },
-    },
   },
 
   build: {
     inlineStylesheets: "never",
   },
-
-  compressHTML: true,
 });
