@@ -1,0 +1,20 @@
+---
+import type { GetStaticPaths } from "astro";
+import PhotoArchive from "@components/PhotoArchive.astro";
+import { getAllPhotos, PHOTOS_PER_PAGE } from "@lib/photo-utils";
+
+export const getStaticPaths = (async ({ paginate }) =>
+  paginate(await getAllPhotos(), { pageSize: PHOTOS_PER_PAGE }).filter(
+    ({ props }) => props.page.currentPage > 1,
+  )) satisfies GetStaticPaths;
+
+const { page } = Astro.props;
+---
+
+<PhotoArchive
+  photos={page.data}
+  current={page.currentPage}
+  last={page.lastPage}
+  prev={page.currentPage === 2 ? "/photography/" : page.url.prev}
+  next={page.url.next}
+/>

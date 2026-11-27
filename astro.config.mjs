@@ -1,5 +1,6 @@
 import { defineConfig, fontProviders } from "astro/config";
 import mdx from "@astrojs/mdx";
+import { satteri, satteriHeadingIdsPlugin } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import astroExpressiveCode from "astro-expressive-code";
 import compressor from "astro-compressor";
@@ -64,6 +65,42 @@ const FONTS = [
 export default defineConfig({
   site: SITE.URL,
   fonts: FONTS,
+  prefetch: { prefetchAll: false },
+  markdown: {
+    processor: satteri({
+      hastPlugins: [
+        satteriHeadingIdsPlugin,
+        {
+          name: "section-permalinks",
+          element: {
+            filter: ["h2", "h3", "h4"],
+            visit(heading, ctx) {
+              if (
+                !/\/src\/content\/(blog|notes)\//.test(
+                  ctx.fileURL?.pathname ?? "",
+                )
+              )
+                return;
+              const id = heading.properties.id;
+              if (typeof id !== "string" || !id) return;
+              // Draw the marker in CSS so Astro's later heading collection
+              // still sees only the author's text.
+              ctx.appendChild(heading, {
+                type: "element",
+                tagName: "a",
+                properties: {
+                  className: ["heading-anchor"],
+                  href: `#${encodeURIComponent(id)}`,
+                  ariaLabel: `Link to section: ${ctx.textContent(heading)}`,
+                },
+                children: [],
+              });
+            },
+          },
+        },
+      ],
+    }),
+  },
 
   integrations: [
     features(),

@@ -1,0 +1,177 @@
+---
+import PageLayout from "@layouts/PageLayout.astro";
+import Container from "@components/Container.astro";
+import PageHeader from "@components/PageHeader.astro";
+import PhotoGrid from "@components/PhotoGrid.astro";
+import { PHOTOGRAPHY } from "@lib/config";
+import {
+  collectFacets,
+  facetHref,
+  generateImageStructuredData,
+  getAllPhotos,
+  type Facet,
+  type FacetKind,
+  type ProcessedPhoto,
+} from "@lib/photo-utils";
+
+interface Props {
+  photos: ProcessedPhoto[];
+  current?: number;
+  last?: number;
+  prev?: string;
+  next?: string;
+  filter?: Facet & { kind: FacetKind };
+}
+
+const { photos, current = 1, last = 1, prev, next, filter } = Astro.props;
+const all = await getAllPhotos();
+const cameras = collectFacets(all, "camera");
+const sequence =
+  last > 1
+    ? filter
+      ? all.filter((photo) => photo[filter.kind]?.slug === filter.slug)
+      : all
+    : undefined;
+const total = sequence?.length ?? photos.length;
+const count = `${total} ${total === 1 ? "photo" : "photos"}`;
+const title = filter ? `${filter.name} photos` : PHOTOGRAPHY.TITLE;
+const description = filter
+  ? `${count} shot with the ${filter.name}.`
+  : PHOTOGRAPHY.DESCRIPTION;
+---
+
+<PageLayout
+  title={current > 1 ? `${title} — Page ${current}` : title}
+  description={description}
+  jsonLd={generateImageStructuredData(photos)}
+>
+  <Container class="photo-archive stack stack-lg">
+    <div class="archive-head">
+      <PageHeader
+        title={filter?.name ?? PHOTOGRAPHY.TITLE}
+        description={
+          filter
+            ? `${filter.kind === "camera" ? "Camera" : "Lens"} · ${count}`
+            : description
+        }
+      />
+      {(filter || cameras.length > 1) && (
+        <nav aria-labelledby="camera-filters">
+          <p id="camera-filters" class="label">
+            Filter by camera
+          </p>
+          <div class="tag-list">
+            {filter && (
+              <a href="/photography/" class="tag-link">
+                All photos
+              </a>
+            )}
+            {cameras.map(({ facet, photos }) => (
+              <a
+                href={facetHref("camera", facet)}
+                class="tag-link"
+                aria-current={
+                  filter?.kind === "camera" && filter.slug === facet.slug
+                    ? "true"
+                    : undefined
+                }
+              >
+                {facet.name} <span>{photos.length}</span>
+              </a>
+            ))}
+          </div>
+        </nav>
+      )}
+      {current > 1 && (
+        <p class="label">
+          Page {current} of {last}
+        </p>
+      )}
+    </div>
+    <PhotoGrid photos={photos} sequence={sequence} />
+    {last > 1 && (
+      <nav class="photo-pagination" aria-label="Photo archive pages">
+        {prev ? (
+          <a class="back" href={prev} rel="prev">
+            ← Newer photos
+          </a>
+        ) : (
+          <span />
+        )}
+        <span class="label">
+          Page {current} of {last}
+        </span>
+        {next ? (
+          <a class="back" href={next} rel="next">
+            Older photos →
+          </a>
+        ) : (
+          <span />
+        )}
+      </nav>
+    )}
+  </Container>
+</PageLayout>
+
+<style>
+  .archive-head {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .archive-head > :global(.page-head) {
+    grid-column: 1;
+  }
+
+  .archive-head > :global(.page-head) > :global(.sub) {
+    margin-top: 0.75rem;
+  }
+
+  .archive-head nav > p {
+    margin-bottom: 0.375rem;
+  }
+
+  .archive-head .tag-list {
+    margin: 0;
+  }
+
+  .photo-pagination {
+    grid-column: main-start / side-end;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--rule);
+  }
+
+  .photo-pagination > :last-child {
+    justify-self: end;
+  }
+
+  @container page (width < 48rem) {
+    :global(.photo-archive > .archive-head + .subgrid) {
+      margin-top: 1.25rem;
+    }
+
+    .archive-head {
+      gap: 0.75rem;
+    }
+
+    :global(.photo-archive > .subgrid .band) {
+      row-gap: 0.5rem;
+    }
+  }
+
+  @container page (width < 20rem) {
+    .photo-pagination {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .photo-pagination > .label {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+  }
+</style>

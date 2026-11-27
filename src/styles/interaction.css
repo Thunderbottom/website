@@ -54,7 +54,7 @@
 }
 
 /* One underline for all top-nav states. */
-.site-nav a:is([aria-current="page"], :hover, :focus-visible, :active) {
+.site-nav a:is([data-active-section], :hover, :focus-visible, :active) {
   color: var(--ink);
   text-decoration: underline;
   text-decoration-color: var(--accent);

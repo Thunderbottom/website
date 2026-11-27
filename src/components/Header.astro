@@ -4,7 +4,7 @@ import IconSun from "@assets/icons/IconSun.svg";
 import IconMoon from "@assets/icons/IconMoon.svg";
 import { NAVIGATION, SITE } from "@lib/config";
 
-const currentPath = Astro.url.pathname;
+const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isActive = (item: { url: string; match?: string[] }) =>
   (item.match ?? [item.url]).some(
     (prefix) => currentPath === prefix || currentPath.startsWith(prefix + "/"),
@@ -18,14 +18,6 @@ const isActive = (item: { url: string; match?: string[] }) =>
         {SITE.DOMAIN}
       </a>
 
-      <nav class="site-nav" aria-label="Main navigation">
-        {NAVIGATION.map((item) => (
-          <a href={item.url} aria-current={isActive(item) ? "page" : undefined}>
-            {item.name}
-          </a>
-        ))}
-      </nav>
-
       <button
         id="theme-toggle"
         class="theme-toggle"
@@ -33,10 +25,28 @@ const isActive = (item: { url: string; match?: string[] }) =>
         role="switch"
         aria-checked="false"
         aria-label="Dark theme"
+        hidden
       >
         <IconSun class="sun" aria-hidden="true" />
         <IconMoon class="moon" aria-hidden="true" />
       </button>
+
+      {NAVIGATION.length > 0 && (
+        <nav class="site-nav" aria-label="Main navigation">
+          {NAVIGATION.map((item) => (
+            <a
+              href={`${item.url}/`}
+              aria-current={currentPath === item.url ? "page" : undefined}
+              data-active-section={isActive(item) || undefined}
+              data-astro-prefetch={
+                currentPath !== item.url ? "hover" : undefined
+              }
+            >
+              {item.name}
+            </a>
+          ))}
+        </nav>
+      )}
     </div>
   </Container>
 </header>
@@ -46,11 +56,18 @@ const isActive = (item: { url: string; match?: string[] }) =>
   // anchor/TOC clearance when navigation wraps or the reader enlarges text.
   const header = document.querySelector<HTMLElement>(".site-header");
   if (header) {
-    const measure = () =>
-      document.documentElement.style.setProperty(
-        "--header-height",
-        `${header.getBoundingClientRect().height}px`,
+    const measure = () => {
+      const root = document.documentElement;
+      const height = `${header.getBoundingClientRect().height}px`;
+      root.style.setProperty("--header-height", height);
+      root.style.setProperty(
+        "--anchor-clearance",
+        getComputedStyle(header).position === "sticky"
+          ? `calc(${height} + 1rem)`
+          : "1rem",
       );
+    };
+    addEventListener("resize", measure, { passive: true });
     new ResizeObserver(measure).observe(header);
     measure();
   }

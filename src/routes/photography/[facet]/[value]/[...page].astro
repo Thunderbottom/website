@@ -1,0 +1,35 @@
+---
+import type { GetStaticPaths } from "astro";
+import PhotoArchive from "@components/PhotoArchive.astro";
+import {
+  collectFacets,
+  getAllPhotos,
+  PHOTOS_PER_PAGE,
+  type FacetKind,
+} from "@lib/photo-utils";
+
+export const getStaticPaths = (async ({ paginate }) => {
+  const all = await getAllPhotos();
+  const kinds: FacetKind[] = ["camera", "lens"];
+  return kinds.flatMap((kind) =>
+    collectFacets(all, kind).flatMap(({ facet, photos }) =>
+      paginate(photos, {
+        pageSize: PHOTOS_PER_PAGE,
+        params: { facet: kind, value: facet.slug },
+        props: { filter: { ...facet, kind } },
+      }),
+    ),
+  );
+}) satisfies GetStaticPaths;
+
+const { page, filter } = Astro.props;
+---
+
+<PhotoArchive
+  photos={page.data}
+  current={page.currentPage}
+  last={page.lastPage}
+  prev={page.url.prev}
+  next={page.url.next}
+  filter={filter}
+/>

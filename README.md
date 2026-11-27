@@ -2,8 +2,8 @@
 
 An [Astro](https://astro.build) personal site and template for writing, photos,
 projects, a now page, and a résumé. It builds to static HTML with no client-side
-framework. The photo gallery groups uncropped images by year and reads camera
-and lens details from EXIF.
+framework. The photo gallery groups uncropped images by year, reads camera and lens
+details from EXIF, and builds a static archive with 12 photos per page.
 
 ## Use it as a template
 
@@ -35,6 +35,12 @@ bun run dev
 Run `bun run build` and publish `dist/` on a static host. Use `bun run preview`
 to serve the build locally. Set `SITE.URL` to your production URL before
 building so feeds, canonical links, and share images point to your site.
+
+For deployment, let HTML revalidate (`Cache-Control: no-cache`) or use a short
+browser TTL. Keep year-long immutable caching for fingerprinted assets under
+`/_astro/`, not HTML, feeds or other filenames that can change in place. If a CDN
+fronts the host, make its browser TTL respect the origin header, then verify the
+public response with `curl -sSI https://your-site.example/`.
 
 For development, `bun run test` builds the site and runs browser and template
 checks. Install Chromium with `bunx playwright install chromium`, or set

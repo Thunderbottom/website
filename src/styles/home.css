@@ -52,31 +52,54 @@
   text-wrap: pretty;
 }
 
-.hero .quip {
+.home-quote {
   align-self: start;
   max-width: 18em;
   padding-inline-start: 1rem;
   border-inline-start: 1px solid var(--accent);
 }
 
+@container page (width < 48rem) {
+  main:has(> .home-opening) {
+    padding-block-start: 1.25rem;
+  }
+
+  .hero {
+    row-gap: 1rem;
+  }
+
+  .home-opening > .home-writing {
+    margin-top: 1.5rem;
+    row-gap: 0.75rem;
+  }
+
+  .home-writing .featured {
+    padding-block-start: 0.75rem;
+  }
+}
+
 @container page (min-width: 72rem) {
   .hero {
-    row-gap: 2.5rem;
+    display: contents;
+  }
+
+  .hero .display {
+    grid-row: 1;
+  }
+
+  .hero :is(.byline, .lede),
+  .home-opening > .home-quote {
+    grid-row: 2;
+    margin-top: 2.5rem;
   }
 
   .hero .byline {
     grid-column: margin;
-    grid-row: 2;
     padding-top: 0.45rem;
   }
 
-  .hero .lede {
-    grid-row: 2;
-  }
-
-  .hero .quip {
+  .home-opening > .home-quote {
     grid-column: side;
-    grid-row: 2;
     padding-top: 0.3rem;
   }
 }

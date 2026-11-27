@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
-import { getImage } from "astro:assets";
-import type { ImageMetadata } from "astro";
+import { Image } from "astro:assets";
 import PageLayout from "@layouts/PageLayout.astro";
 import FormattedDate from "@components/FormattedDate.astro";
 import BackToPrev from "@components/BackToPrev.astro";
@@ -16,11 +15,6 @@ import {
   sortByDateDesc,
 } from "@lib/utils";
 import { BLOG, SITE } from "@lib/config";
-
-const coverImages = import.meta.glob<{ default: ImageMetadata }>(
-  "/src/content/blog/images/*.{jpg,jpeg,png,webp,avif}",
-  { eager: true },
-);
 
 export async function getStaticPaths() {
   const blogEntries = await getCollection("blog", ({ data }) => {
@@ -40,15 +34,6 @@ export async function getStaticPaths() {
 
 const { entry, newer, older } = Astro.props;
 const { Content, headings } = await render(entry);
-
-const coverSource = entry.data.cover
-  ? Object.entries(coverImages).find(([path]) =>
-      path.startsWith(`/src/content/blog/images/${entry.data.cover}.`),
-    )?.[1].default
-  : undefined;
-const cover = coverSource
-  ? await getImage({ src: coverSource, width: 1344, format: "avif" })
-  : undefined;
 
 const readingTime = getBodyReadingTime(entry.body);
 const tags = parseTags(entry.data.tags);
@@ -116,15 +101,16 @@ const components = { Message, Sidenote, Chart };
         {description && <p class="post-desc">{description}</p>}
       </header>
 
-      {cover && (
+      {entry.data.cover && (
         <figure class="post-cover">
-          <img
-            src={cover.src}
-            width={cover.attributes.width}
-            height={cover.attributes.height}
+          <Image
+            src={entry.data.cover}
             alt={entry.data.coverAlt ?? ""}
-            decoding="async"
-            fetchpriority="high"
+            format="avif"
+            layout="constrained"
+            width={Math.min(entry.data.cover.width, 1344)}
+            sizes="(min-width: 40rem) 38rem, calc(100vw - 2rem)"
+            priority
           />
           {entry.data.coverCaption && (
             <figcaption>{entry.data.coverCaption}</figcaption>
@@ -184,18 +170,3 @@ const components = { Message, Sidenote, Chart };
     </div>
   </div>
 </PageLayout>
-
-<script>
-  // Permalink "#" on each section heading. Added client-side because Astro
-  // assigns heading ids after user rehype plugins run.
-  document
-    .querySelectorAll<HTMLElement>(".prose :is(h2, h3, h4)[id]")
-    .forEach((heading) => {
-      const a = document.createElement("a");
-      a.className = "heading-anchor";
-      a.href = `#${heading.id}`;
-      a.setAttribute("aria-label", "Link to this section");
-      a.textContent = "#";
-      heading.append(a);
-    });
-</script>

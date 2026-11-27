@@ -99,6 +99,26 @@ test("the header keeps the theme switch beside the brand without overflow", asyn
   }
 });
 
+test("mobile header tab order follows its visible rows", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".skip-link")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".site-brand")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("switch", { name: "Dark theme" })).toBeFocused();
+  for (const link of await page.locator(".site-nav a").all()) {
+    await page.keyboard.press("Tab");
+    await expect(link).toBeFocused();
+  }
+  await page.addStyleTag({ content: "html { font-size: 200%; }" });
+  await expect(page.locator(".site-header")).not.toHaveCSS(
+    "position",
+    "sticky",
+  );
+});
+
 test("enlarged text does not overflow or disappear behind the sticky header", async ({
   page,
 }) => {
@@ -160,6 +180,28 @@ test("empty writing kinds are not promoted and home projects are compact", async
   }
 });
 
+test("the mobile homepage surfaces the featured title before the quote", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const featured = page.locator(".featured-title");
+  test.skip(!(await featured.count()), "Needs published writing");
+  await page.evaluate(() => document.fonts.ready);
+  const title = (await featured.boundingBox())!;
+  const quote = page.locator(".home-quote");
+  if (await quote.count()) {
+    expect((await quote.boundingBox())!.y).toBeGreaterThan(title.y);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const lede = page.locator(".hero .lede");
+    if (!(await lede.count())) return;
+    const intro = (await lede.boundingBox())!;
+    const pullQuote = (await quote.boundingBox())!;
+    expect(pullQuote.x).toBeGreaterThanOrEqual(intro.x + intro.width);
+    expect(Math.abs(pullQuote.y - intro.y)).toBeLessThan(12);
+  }
+});
+
 test("the homepage leads with one statement and links hug punctuation", async ({
   page,
 }) => {
@@ -190,23 +232,23 @@ test("only the first-paint fonts are preloaded", async ({ page }) => {
   expect(preloads).toHaveLength(2); // serif and sans, upright only
   for (const href of preloads)
     expect((await page.request.get(href!)).ok(), href!).toBe(true);
-  await page.evaluate(() => document.fonts.ready);
-  // Astro names its font faces with a hash, so check by the CSS variable.
-  expect(
-    await page.evaluate(() =>
-      ["--serif", "--sans"].every((token) =>
-        document.fonts.check(
-          `16px ${getComputedStyle(document.documentElement).getPropertyValue(token)}`,
-        ),
-      ),
-    ),
-  ).toBe(true);
-  expect(
-    await page.evaluate(
-      () =>
-        [...document.fonts].filter((face) => face.status === "loaded").length,
-    ),
-  ).toBeGreaterThanOrEqual(2);
+  // Look at the actual primary faces, not Astro's optional size-adjusted
+  // fallbacks, which can be unused or still settling under load.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const style = getComputedStyle(document.documentElement);
+        const unquote = (family: string) =>
+          family.trim().replace(/^["']|["']$/g, "");
+        const loaded = [...document.fonts]
+          .filter((face) => face.status === "loaded")
+          .map((face) => unquote(face.family));
+        return ["--serif", "--sans"].every((token) =>
+          loaded.includes(unquote(style.getPropertyValue(token).split(",")[0])),
+        );
+      }),
+    )
+    .toBe(true);
 });
 
 test("bar charts are proportional, labelled, readable without JavaScript and fit a phone", async ({
@@ -315,7 +357,7 @@ test("wide article utility dock aligns with the TOC without covering it or prose
   test.skip(!tocArticle);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/" + tocArticle!.replace(/index\.html$/, ""));
-  const button = page.getByRole("button", { name: "Back to top" });
+  const button = page.getByRole("link", { name: "Back to top" });
   await page.evaluate(() => scrollTo({ top: 1700, behavior: "instant" }));
   await expect(button).toHaveAttribute("data-docked", "true");
   await expect(button).toHaveAttribute("data-visible", "true");
@@ -345,7 +387,7 @@ test("utility dock uses the widest content shell and a compact mobile fallback",
   for (const width of [390, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/photography");
-    const button = page.getByRole("button", { name: "Back to top" });
+    const button = page.getByRole("link", { name: "Back to top" });
     await expect(button).toHaveAttribute(
       "data-docked",
       width === 1920 ? "true" : "false",
@@ -384,7 +426,7 @@ test("back-to-top stays arrow-only with a quiet, readable progress outline", asy
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     await page.goto("/" + tocArticle!.replace(/index\.html$/, ""));
     await page.evaluate(() => scrollTo({ top: 1700, behavior: "instant" }));
-    const button = page.getByRole("button", { name: "Back to top" });
+    const button = page.getByRole("link", { name: "Back to top" });
     await expect(button).toHaveAttribute("data-visible", "true");
     await expect(button.locator(".to-top-tooltip")).not.toBeVisible();
     await expect(button.locator(".to-top-arrow")).toHaveText("↑");
@@ -458,7 +500,7 @@ test("back-to-top tooltip is hoverable, keyboard accessible, dismissible and on-
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/" + tocArticle!.replace(/index\.html$/, ""));
     await page.evaluate(() => scrollTo({ top: 1700, behavior: "instant" }));
-    const button = page.getByRole("button", { name: "Back to top" });
+    const button = page.getByRole("link", { name: "Back to top" });
     const label = button.locator(".to-top-tooltip");
     await button.hover();
     await expect(label).toBeVisible();
@@ -498,7 +540,7 @@ test.describe("touch utility", () => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/" + tocArticle!.replace(/index\.html$/, ""));
     await page.evaluate(() => scrollTo({ top: 1700, behavior: "instant" }));
-    const button = page.getByRole("button", { name: "Back to top" });
+    const button = page.getByRole("link", { name: "Back to top" });
     await expect(button.locator(".to-top-tooltip")).not.toBeVisible();
     await button.tap();
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
@@ -821,7 +863,10 @@ test.describe("photography", () => {
   test("a slow step to the last photo moves focus and disables old links", async ({
     page,
   }) => {
+    const older = page.getByRole("link", { name: "Older photos" });
+    while (await older.count()) await older.click();
     const cards = page.locator("a.photo-card");
+    test.skip((await cards.count()) < 2, "Needs two cards on the final page");
     const lastPath = (await cards.last().getAttribute("href"))!;
     const body = page.locator(".lightbox-body");
     await cards.nth(-2).click();
@@ -858,7 +903,7 @@ test.describe("photography", () => {
     await page.evaluate(() =>
       scrollTo(0, document.documentElement.scrollHeight),
     );
-    const button = page.getByRole("button", { name: "Back to top" });
+    const button = page.getByRole("link", { name: "Back to top" });
     await expect(button).toHaveAttribute("data-visible", "true");
     await button.focus();
     const tooltip = button.locator(".to-top-tooltip");
@@ -1011,9 +1056,19 @@ test.describe("photography", () => {
   test("camera-filtered navigation stays within the selected gallery", async ({
     page,
   }) => {
-    const filter = page.locator('[aria-label="Filter by camera"] a').first();
+    const filter = page
+      .getByRole("navigation", { name: "Filter by camera" })
+      .getByRole("link")
+      .first();
     test.skip((await filter.count()) === 0, "Needs multiple cameras");
     await filter.click();
+    const filters = page.getByRole("navigation", { name: "Filter by camera" });
+    await expect(filters.locator('[aria-current="true"]')).toHaveCount(1);
+    await expect(
+      filters.getByRole("link", { name: "All photos" }),
+    ).toHaveAttribute("href", "/photography/");
+    const older = page.getByRole("link", { name: "Older photos" });
+    while (await older.count()) await older.click();
     const galleryPath = new URL(page.url()).pathname;
     const cards = page.locator("a.photo-card");
     const paths = await cards.evaluateAll((links) =>
@@ -1032,6 +1087,50 @@ test.describe("photography", () => {
     await page.keyboard.press("Escape");
     expect(new URL(page.url()).pathname).toBe(galleryPath);
     await expect(cards.last()).toBeFocused();
+  });
+
+  test("the archive caps thumbnails without splitting the viewer sequence", async ({
+    page,
+    browser,
+    baseURL,
+  }) => {
+    const next = page.getByRole("link", { name: "Older photos" });
+    test.skip(!(await next.count()), "Needs enough photos for an archive page");
+    const archive = (await next.getAttribute("href"))!;
+    const firstOnNextPage = await page.request.get(archive).then(async (r) => {
+      expect(r.ok()).toBe(true);
+      return /class="photo-card" href="([^"]+)"/.exec(await r.text())?.[1];
+    });
+    expect(firstOnNextPage).toBeTruthy();
+    const last = page.locator(".photo-card").last();
+    await last.click();
+    await page.getByRole("button", { name: "Older photo" }).click();
+    await expect(page).toHaveURL((url) => url.pathname === firstOnNextPage);
+    await page.keyboard.press("Escape");
+    await expect(last).toBeFocused();
+
+    const context = await browser.newContext({
+      baseURL,
+      javaScriptEnabled: false,
+    });
+    try {
+      const fallback = await context.newPage();
+      await fallback.goto("/photography/");
+      expect(await fallback.locator(".photo-card").count()).toBeLessThanOrEqual(
+        12,
+      );
+      await fallback.getByRole("link", { name: "Older photos" }).click();
+      await expect(fallback.locator(".photo-card").first()).toHaveAttribute(
+        "href",
+        firstOnNextPage!,
+      );
+      await fallback.getByRole("link", { name: "Newer photos" }).click();
+      await expect(fallback).toHaveURL(
+        (url) => url.pathname === "/photography/",
+      );
+    } finally {
+      await context.close();
+    }
   });
 
   test("a failed page fetch falls back to the real standalone page", async ({
@@ -1094,6 +1193,48 @@ test.describe("touch photo viewer", () => {
     await expect(page).toHaveURL(/\/photography\/?$/);
     await expect(page.locator("#lightbox")).not.toBeVisible();
   });
+});
+
+test("theme stays hidden and navigation utilities work without JavaScript", async ({
+  browser,
+  baseURL,
+}) => {
+  test.skip(!tocArticle);
+  const context = await browser.newContext({
+    baseURL,
+    javaScriptEnabled: false,
+    colorScheme: "dark",
+    reducedMotion: "reduce",
+    viewport: { width: 390, height: 844 },
+  });
+  try {
+    const page = await context.newPage();
+    const url = "/" + tocArticle!.replace(/index\.html$/, "");
+    await page.goto(url);
+    await expect(page.getByRole("switch", { name: "Dark theme" })).toHaveCount(
+      0,
+    );
+    await expect(page.locator("html")).toHaveCSS("color-scheme", "dark");
+    const link = page.locator(".prose .heading-anchor").first();
+    const href = await link.getAttribute("href");
+    expect(href).toBeTruthy();
+    await page.goto(url + href);
+    const target = await page.evaluate(
+      () =>
+        document
+          .getElementById(decodeURIComponent(location.hash.slice(1)))!
+          .getBoundingClientRect().top,
+    );
+    expect(target).toBeGreaterThanOrEqual(0);
+    expect(target).toBeLessThan(100);
+    await page.getByRole("link", { name: "Back to top" }).press("Enter");
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+    await expect(page.locator("body")).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.locator(".skip-link")).toBeFocused();
+  } finally {
+    await context.close();
+  }
 });
 
 test("photo links and inline sidenotes still work without JavaScript", async ({

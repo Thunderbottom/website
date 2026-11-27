@@ -1,41 +1,13 @@
 ---
-import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
-import PageHeader from "@components/PageHeader.astro";
-import PhotoGrid from "@components/PhotoGrid.astro";
-import { PHOTOGRAPHY } from "@lib/config";
-import {
-  collectFacets,
-  facetHref,
-  generateImageStructuredData,
-  getAllPhotos,
-} from "@lib/photo-utils";
+import PhotoArchive from "@components/PhotoArchive.astro";
+import { getAllPhotos, PHOTOS_PER_PAGE } from "@lib/photo-utils";
 
 const photos = await getAllPhotos();
-const cameras = collectFacets(photos, "camera");
+const last = Math.max(1, Math.ceil(photos.length / PHOTOS_PER_PAGE));
 ---
 
-<PageLayout
-  title={PHOTOGRAPHY.TITLE}
-  description={PHOTOGRAPHY.DESCRIPTION}
-  jsonLd={generateImageStructuredData(photos)}
->
-  <Container class="stack stack-lg">
-    <div class="stack stack-md">
-      <PageHeader
-        title={PHOTOGRAPHY.TITLE}
-        description={PHOTOGRAPHY.DESCRIPTION}
-      />
-      {cameras.length > 1 && (
-        <nav class="tag-list" aria-label="Filter by camera">
-          {cameras.map(({ facet, photos }) => (
-            <a href={facetHref("camera", facet)} class="tag-link">
-              {facet.name} <span>{photos.length}</span>
-            </a>
-          ))}
-        </nav>
-      )}
-    </div>
-    <PhotoGrid photos={photos} />
-  </Container>
-</PageLayout>
+<PhotoArchive
+  photos={photos.slice(0, PHOTOS_PER_PAGE)}
+  last={last}
+  next={last > 1 ? "/photography/archive/2/" : undefined}
+/>

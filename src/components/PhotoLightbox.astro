@@ -1,8 +1,23 @@
 ---
 import IconChevronLeft from "@assets/icons/IconChevronLeft.astro";
+import { photoHref, type ProcessedPhoto } from "@lib/photo-utils";
+
+interface Props {
+  sequence?: ProcessedPhoto[];
+}
+
+const { sequence } = Astro.props;
+const entries = sequence?.map((photo) => ({
+  path: photoHref(photo),
+  title: photo.data.title,
+}));
 ---
 
-<dialog id="lightbox" aria-label="Photo viewer">
+<dialog
+  id="lightbox"
+  aria-label="Photo viewer"
+  data-sequence={entries ? JSON.stringify(entries) : undefined}
+>
   <div class="lightbox-toolbar">
     <button type="button" class="lightbox-close" data-lightbox-close>
       Close <kbd>Esc</kbd>
@@ -49,12 +64,16 @@ import IconChevronLeft from "@assets/icons/IconChevronLeft.astro";
   if (dialog && body && status && closeButton) {
     const galleryTitle = document.title;
     const galleryPath = location.pathname;
-    const photos = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>("a.photo-card"),
-    ).map((a) => ({
-      path: new URL(a.href).pathname,
-      title: a.querySelector(".photo-title")?.textContent?.trim() || "Photo",
-    }));
+    const photos: { path: string; title: string }[] = dialog.dataset.sequence
+      ? JSON.parse(dialog.dataset.sequence)
+      : Array.from(
+          document.querySelectorAll<HTMLAnchorElement>("a.photo-card"),
+          (a) => ({
+            path: new URL(a.href).pathname,
+            title:
+              a.querySelector(".photo-title")?.textContent?.trim() || "Photo",
+          }),
+        );
     let index = -1;
     let version = 0;
     let pendingPath = "";

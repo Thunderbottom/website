@@ -103,7 +103,7 @@ const jsonLd = {
 ---
 
 <PageLayout jsonLd={jsonLd}>
-  <Container class="stack stack-lg">
+  <Container class="home-opening stack stack-lg">
     <section class="hero">
       <h1 class="display">{headline}</h1>
       {byline.length > 0 && (
@@ -132,26 +132,17 @@ const jsonLd = {
           <Content components={{ a: MarkdownLink }} />
         </div>
       )}
-      {home?.data.quote && (
-        <p class="quip" lang={home.data.quoteLang}>
-          “{home.data.quote}”
-          {home.data.quoteTranslation && (
-            <span class="quip-gloss" lang={SITE.LANG}>
-              {home.data.quoteTranslation}
-            </span>
-          )}
-        </p>
-      )}
     </section>
 
     {WRITING_HOME && featured && (
       <Band
+        class="home-writing"
         title="Writing"
         count={allWriting.length}
         href={WRITING_HOME}
         link={writingLink}
       >
-        <a href={itemHref(featured)} class="featured">
+        <a href={itemHref(featured)} class="featured" data-astro-prefetch>
           <span class="eyebrow">
             <time datetime={new Date(featured.entry.data.date).toISOString()}>
               {formatDate(featured.entry.data.date, "%Y-%m-%d")}
@@ -173,6 +164,17 @@ const jsonLd = {
           </div>
         )}
       </Band>
+    )}
+
+    {home?.data.quote && (
+      <p class="quip home-quote" lang={home.data.quoteLang}>
+        “{home.data.quote}”
+        {home.data.quoteTranslation && (
+          <span class="quip-gloss" lang={SITE.LANG}>
+            {home.data.quoteTranslation}
+          </span>
+        )}
+      </p>
     )}
 
     {photos.length > 0 && (

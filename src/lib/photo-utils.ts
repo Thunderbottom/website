@@ -85,6 +85,10 @@ export interface ProcessedPhoto {
   group: PhotoGroup;
 }
 
+// Native lazy loading is disabled when scripting is off; cap each document
+// even then. The viewer can still step across the whole selected sequence.
+export const PHOTOS_PER_PAGE = 12;
+
 export const photoHref = (photo: { id: string }) => `/photography/${photo.id}/`;
 
 export const facetHref = (kind: FacetKind, facet: Facet) =>

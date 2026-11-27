@@ -44,8 +44,12 @@ const SECTIONS: { on: boolean; routes: Route[] }[] = [
       ["/photography", "./src/routes/photography/index.astro"],
       ["/photography/[slug]", "./src/routes/photography/[slug].astro"],
       [
-        "/photography/[facet]/[value]",
-        "./src/routes/photography/[facet]/[value].astro",
+        "/photography/archive/[page]",
+        "./src/routes/photography/archive/[page].astro",
+      ],
+      [
+        "/photography/[facet]/[value]/[...page]",
+        "./src/routes/photography/[facet]/[value]/[...page].astro",
       ],
     ],
   },

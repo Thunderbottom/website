@@ -6,9 +6,10 @@ import { groupByYear, type ProcessedPhoto } from "@lib/photo-utils";
 
 interface Props {
   photos: ProcessedPhoto[];
+  sequence?: ProcessedPhoto[];
 }
 
-const { photos } = Astro.props;
+const { photos, sequence } = Astro.props;
 const groups = groupByYear(photos);
 const firstPhoto = photos[0]?.id;
 ---
@@ -36,4 +37,4 @@ const firstPhoto = photos[0]?.id;
   </div>
 )}
 
-<PhotoLightbox />
+{photos.length > 0 && <PhotoLightbox sequence={sequence} />}

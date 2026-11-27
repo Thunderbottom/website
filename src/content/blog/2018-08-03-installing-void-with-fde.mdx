@@ -177,7 +177,7 @@ We now need to `chroot`<Sidenote id="4">[chroot: arch wiki](https://wiki.archlin
 $ chroot /mnt /bin/bash
 ```
 
-PThis should put you in a shell inside your newly installed system.
+This should put you in a shell inside your newly installed system.
 
 We now need to create a keyfile to automatically decrypt the encrypted partition on booting up the system. Not doing so will require you to type the password twice on UEFI systems. This is because only the `/boot/efi` is unencrypted, and the `/boot` partition still needs to be decrypted to continue booting. You then need to enter the password again to decrpt the rootfs.
 

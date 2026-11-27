@@ -120,7 +120,7 @@
   }
 }
 
-/* Heading permalinks (added by a small script on post pages) -------------- */
+/* Static section permalinks ---------------------------------------------- */
 
 .heading-anchor {
   display: inline-block;
@@ -130,6 +130,10 @@
   text-decoration: none;
   opacity: 0;
   transition: opacity 150ms ease;
+}
+
+.heading-anchor::before {
+  content: "#";
 }
 
 :is(h2, h3, h4):hover > .heading-anchor,

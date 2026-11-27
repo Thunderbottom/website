@@ -117,20 +117,9 @@ const feeds = writingFeeds(await getWritingCounts());
     {jsonLd && (
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
     )}
-
-    <script type="speculationrules">
-      {
-        "prerender": [
-          { "where": { "selector_matches": "nav a" }, "eagerness": "moderate" }
-        ],
-        "prefetch": [
-          { "where": { "href_matches": "/*" }, "eagerness": "conservative" }
-        ]
-      }
-    </script>
   </head>
 
-  <body>
+  <body id="top" tabindex="-1">
     <a href="#main-content" class="skip-link">
       Skip to main content
     </a>

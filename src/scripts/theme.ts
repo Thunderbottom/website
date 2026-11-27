@@ -3,6 +3,7 @@
 // step: the toggle, the browser's theme colour, and other tabs and the OS.
 const root = document.documentElement;
 const system = matchMedia("(prefers-color-scheme: dark)");
+const toggle = document.querySelector<HTMLButtonElement>("#theme-toggle");
 
 type Theme = "light" | "dark";
 
@@ -25,9 +26,7 @@ function apply(theme: Theme) {
   }
   // A switch's accessible name says what it IS ("Dark theme"); the state
   // lives on aria-checked.
-  document
-    .getElementById("theme-toggle")
-    ?.setAttribute("aria-checked", String(theme === "dark"));
+  toggle?.setAttribute("aria-checked", String(theme === "dark"));
 }
 
 apply(current());
@@ -36,9 +35,8 @@ addEventListener("storage", (e) => {
   if (e.key === "theme") apply(current());
 });
 
-document.addEventListener("click", (e) => {
-  if (!(e.target as Element).closest("#theme-toggle")) return;
-  e.preventDefault();
+if (toggle) toggle.hidden = false;
+toggle?.addEventListener("click", () => {
   const next: Theme = root.dataset.theme === "dark" ? "light" : "dark";
   try {
     localStorage.setItem("theme", next);
