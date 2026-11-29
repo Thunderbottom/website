@@ -59,12 +59,6 @@ const { progress = false } = Astro.props;
         docked && railBox?.width ? `${buttonBox.height + 1.5 * rem}px` : "0px",
       );
     };
-    const observer = new ResizeObserver(place);
-    observer.observe(button);
-    if (content) observer.observe(content);
-    if (rail) observer.observe(rail);
-    document.fonts.ready.then(place);
-    place();
 
     const update = () => {
       const y = window.scrollY;
@@ -74,7 +68,8 @@ const { progress = false } = Astro.props;
       const max = Math.max(1, root.scrollHeight - root.clientHeight);
       const progress = Math.min(1, Math.max(0, y / max));
 
-      button.dataset.visible = String(y >= 400);
+      // On short pages, the reader may never be able to scroll 400px.
+      button.dataset.visible = String(y >= Math.min(400, max / 2));
       if (ring) ring.style.strokeDashoffset = String(1 - progress);
       ticking = false;
     };
@@ -85,15 +80,19 @@ const { progress = false } = Astro.props;
       requestAnimationFrame(update);
     };
 
+    const refresh = () => {
+      place();
+      request();
+    };
+    const observer = new ResizeObserver(refresh);
+    observer.observe(button);
+    observer.observe(document.body);
+    if (content) observer.observe(content);
+    if (rail) observer.observe(rail);
+    document.fonts.ready.then(refresh);
     window.addEventListener("scroll", request, { passive: true });
-    window.addEventListener(
-      "resize",
-      () => {
-        place();
-        request();
-      },
-      { passive: true },
-    );
+    window.addEventListener("resize", refresh, { passive: true });
+    place();
     update();
 
     // Dismiss the tooltip before page-level Escape shortcuts run.

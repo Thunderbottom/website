@@ -351,6 +351,28 @@ test("reduced motion avoids forced smooth scrolling and entrances", async ({
   ).toBe("none");
 });
 
+test("back-to-top appears even when the page cannot scroll 400 pixels", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const height = await page.evaluate(async () => {
+    await document.fonts.ready;
+    return document.documentElement.scrollHeight;
+  });
+  const button = page.getByRole("link", { name: "Back to top" });
+  await page.setViewportSize({ width: 1440, height: height - 250 });
+  await expect(button).toHaveCSS("opacity", "0");
+  await page.evaluate(() => scrollTo({ top: 200, behavior: "instant" }));
+  expect(await page.evaluate(() => scrollY)).toBe(200);
+  await expect(button).toHaveCSS("opacity", "1");
+  await expect(button).toBeInViewport();
+  await button.click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  await expect(button).toHaveCSS("opacity", "0");
+});
+
 test("wide article utility dock aligns with the TOC without covering it or prose", async ({
   page,
 }) => {
