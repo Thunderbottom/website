@@ -1,9 +1,4 @@
-import {
-  FEATURES,
-  PAGES,
-  SITE as SITE_CONFIG,
-  SOCIALS as SOCIAL_LINKS,
-} from "@site";
+import { SITE as SITE_CONFIG, SOCIALS as SOCIAL_LINKS } from "@site";
 
 import { calendarYear } from "@lib/date";
 export { formatDate, calendarYear } from "@lib/date";
@@ -13,61 +8,60 @@ export interface PageConfig {
   DESCRIPTION: string;
 }
 
-export interface NavigationItem {
+interface NavigationItem {
   name: string;
   url: string;
   /** Path prefixes that light this item up (defaults to `url`). */
   match?: string[];
 }
 
-export interface SocialLink {
+interface SocialLink {
   name: string;
   href: string;
 }
 
-// The settings themselves live in site.config.ts; they're re-exported here so
-// the rest of the code has one place to import them from.
 export const SITE = SITE_CONFIG;
 export const SOCIALS: SocialLink[] = SOCIAL_LINKS;
-export const BLOG: PageConfig = PAGES.blog;
-export const WRITING: PageConfig = PAGES.writing;
-export const NOTES: PageConfig = PAGES.notes;
-export const PHOTOGRAPHY: PageConfig = PAGES.photography;
-export const PROJECTS_CONFIG: PageConfig = PAGES.projects;
-export const NOW: PageConfig = PAGES.now;
 
-/**
- * Where all the writing lives: the combined page when blog and notes are both
- * on, otherwise whichever one is. Undefined when neither is.
- */
-export const WRITING_HOME = FEATURES.blog
-  ? FEATURES.notes
-    ? "/writing"
-    : "/blog"
-  : FEATURES.notes
-    ? "/notes"
-    : undefined;
+/** How much of each section the homepage shows. */
+export const HOME = { WRITING: 3, PROJECTS: 4, PHOTOS: 3 } as const;
 
-// The nav follows FEATURES. Writing is one item when both kinds exist.
-const writingNav: NavigationItem | undefined =
-  WRITING_HOME === "/writing"
-    ? {
-        name: "Writing",
-        url: "/writing",
-        match: ["/writing", "/blog", "/notes", "/tags"],
-      }
-    : WRITING_HOME === "/blog"
-      ? { name: "Blog", url: "/blog", match: ["/blog", "/tags"] }
-      : WRITING_HOME === "/notes"
-        ? { name: "Notes", url: "/notes", match: ["/notes", "/tags"] }
-        : undefined;
+/** Each page's heading and the sentence under it (also its search snippet). */
+export const BLOG: PageConfig = {
+  TITLE: "Blog",
+  DESCRIPTION: "A collection of articles on topics I am passionate about.",
+};
+export const WRITING: PageConfig = {
+  TITLE: "Writing",
+  DESCRIPTION: "Long-form posts, and shorter notes in between.",
+};
+export const NOTES: PageConfig = {
+  TITLE: "Notes",
+  DESCRIPTION: "Short thoughts, half-formed ideas and things worth keeping.",
+};
+export const PHOTOGRAPHY: PageConfig = {
+  TITLE: "Photos",
+  DESCRIPTION: "A collection of moments straight off the camera.",
+};
+export const PROJECTS_CONFIG: PageConfig = {
+  TITLE: "Projects",
+  DESCRIPTION: "A collection of what I have been working on.",
+};
+export const NOW: PageConfig = {
+  TITLE: "Now",
+  DESCRIPTION: "What I’m up to right now.",
+};
 
 export const NAVIGATION: NavigationItem[] = [
-  writingNav,
-  FEATURES.photography && { name: "Photos", url: "/photography" },
-  FEATURES.projects && { name: "Projects", url: "/projects" },
-  FEATURES.now && { name: "Now", url: "/now" },
-].filter((item): item is NavigationItem => Boolean(item));
+  {
+    name: "Writing",
+    url: "/writing",
+    match: ["/writing", "/blog", "/notes", "/tags"],
+  },
+  { name: "Photos", url: "/photography" },
+  { name: "Projects", url: "/projects" },
+  { name: "Now", url: "/now" },
+];
 
 export interface PhotoGroup {
   key: string;

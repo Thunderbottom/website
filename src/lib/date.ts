@@ -4,7 +4,7 @@
  * yesterday on a UTC build server. Date objects have no original offset, so
  * those use UTC. Never let the build machine's timezone decide a page label.
  */
-export function calendarDate(date: Date | string): Date {
+function calendarDate(date: Date | string): Date {
   if (date instanceof Date) return date;
   const parts =
     /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?/.exec(date);

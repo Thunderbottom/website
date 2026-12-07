@@ -1,5 +1,4 @@
 import { getCollection } from "astro:content";
-import { FEATURES } from "@site";
 
 export interface ProjectItem {
   id: string;
@@ -14,7 +13,6 @@ export interface ProjectItem {
 
 /** Every project, newest first. */
 export async function getProjects(): Promise<ProjectItem[]> {
-  if (!FEATURES.projects) return [];
   const entries = await getCollection("projects");
   return entries
     .map((entry) => ({ id: entry.id, ...entry.data }))

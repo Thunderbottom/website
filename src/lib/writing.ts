@@ -1,6 +1,5 @@
 import { getCollection, type CollectionEntry } from "astro:content";
-import { parseTags } from "@lib/utils";
-import { FEATURES } from "@site";
+import { parseTags, tagToSlug } from "@lib/utils";
 
 export type Post = CollectionEntry<"blog">;
 export type Note = CollectionEntry<"notes">;
@@ -13,7 +12,6 @@ const time = (item: { entry: { data: { date: string | Date } } }) =>
   new Date(item.entry.data.date).valueOf();
 
 export async function getPosts(): Promise<Post[]> {
-  if (!FEATURES.blog) return [];
   const posts = await getCollection("blog", ({ data }) => !data.draft);
   return posts.sort(
     (a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf(),
@@ -21,7 +19,6 @@ export async function getPosts(): Promise<Post[]> {
 }
 
 export async function getNotes(): Promise<Note[]> {
-  if (!FEATURES.notes) return [];
   const notes = await getCollection("notes", ({ data }) => !data.draft);
   return notes.sort(
     (a, b) => new Date(b.data.date).valueOf() - new Date(a.data.date).valueOf(),
@@ -38,7 +35,7 @@ export async function getWriting(): Promise<WritingItem[]> {
   return items.sort((a, b) => time(b) - time(a));
 }
 
-export interface WritingCounts {
+interface WritingCounts {
   all: number;
   blog: number;
   notes: number;
@@ -66,7 +63,32 @@ export const noteHref = (note: Note) => `/notes/${note.id}/`;
 export const itemHref = (item: WritingItem) =>
   item.kind === "post" ? postHref(item.entry) : noteHref(item.entry);
 
-export const itemTags = (item: WritingItem) => parseTags(item.entry.data.tags);
+const itemTags = (item: WritingItem) => parseTags(item.entry.data.tags);
+
+export const hasWritingTopics = (entries: (Post | Note)[]) =>
+  entries.some((entry) => parseTags(entry.data.tags).length > 0);
+
+/** Group by the existing public slug, counting each piece once per topic. */
+export function writingTopics(items: WritingItem[]) {
+  const groups = new Map<
+    string,
+    { slug: string; label: string; items: WritingItem[] }
+  >();
+  for (const item of items) {
+    const seen = new Set<string>();
+    for (const label of itemTags(item)) {
+      const slug = tagToSlug(label);
+      if (seen.has(slug)) continue;
+      seen.add(slug);
+      const group = groups.get(slug);
+      if (group) group.items.push(item);
+      else groups.set(slug, { slug, label, items: [item] });
+    }
+  }
+  return [...groups.values()].sort(
+    (a, b) => b.items.length - a.items.length || a.label.localeCompare(b.label),
+  );
+}
 
 /** The first line of a note as plain text, for notes with no title. */
 export function noteExcerpt(body: string | undefined, max = 90): string {

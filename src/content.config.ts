@@ -73,8 +73,6 @@ const pagesCollection = defineCollection({
     quoteLang: z.string().optional(),
     /** What the quote means, for readers who do not speak its language. */
     quoteTranslation: z.string().optional(),
-    /** An IANA time zone (`Europe/Madrid`). Adds a live "local time" line to the byline. */
-    timezone: z.string().optional(),
   }),
 });
 

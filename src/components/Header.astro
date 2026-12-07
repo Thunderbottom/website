@@ -4,6 +4,11 @@ import IconSun from "@assets/icons/IconSun.svg";
 import IconMoon from "@assets/icons/IconMoon.svg";
 import { NAVIGATION, SITE } from "@lib/config";
 
+interface Props {
+  readingRail?: boolean;
+}
+
+const { readingRail = false } = Astro.props;
 const currentPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 const isActive = (item: { url: string; match?: string[] }) =>
   (item.match ?? [item.url]).some(
@@ -11,7 +16,17 @@ const isActive = (item: { url: string; match?: string[] }) =>
   );
 ---
 
-<header class="site-header">
+{readingRail && (
+  <div class="reading-brand">
+    <Container>
+      <a href="/" class="site-brand" translate="no">
+        {SITE.DOMAIN}
+      </a>
+    </Container>
+  </div>
+)}
+
+<header class:list={["site-header", { "site-header--reading": readingRail }]}>
   <Container>
     <div class="row">
       <a href="/" class="site-brand" translate="no">
@@ -25,7 +40,6 @@ const isActive = (item: { url: string; match?: string[] }) =>
         role="switch"
         aria-checked="false"
         aria-label="Dark theme"
-        hidden
       >
         <IconSun class="sun" aria-hidden="true" />
         <IconMoon class="moon" aria-hidden="true" />
@@ -50,25 +64,3 @@ const isActive = (item: { url: string; match?: string[] }) =>
     </div>
   </Container>
 </header>
-
-<script>
-  // The sticky header stays in document flow. This measurement is only for
-  // anchor/TOC clearance when navigation wraps or the reader enlarges text.
-  const header = document.querySelector<HTMLElement>(".site-header");
-  if (header) {
-    const measure = () => {
-      const root = document.documentElement;
-      const height = `${header.getBoundingClientRect().height}px`;
-      root.style.setProperty("--header-height", height);
-      root.style.setProperty(
-        "--anchor-clearance",
-        getComputedStyle(header).position === "sticky"
-          ? `calc(${height} + 1rem)`
-          : "1rem",
-      );
-    };
-    addEventListener("resize", measure, { passive: true });
-    new ResizeObserver(measure).observe(header);
-    measure();
-  }
-</script>

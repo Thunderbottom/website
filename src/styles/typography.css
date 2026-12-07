@@ -10,9 +10,9 @@
                          wherever it appears. The smaller the title, the
                          heavier it is set, so a name always stands out from
                          the text around it.
-     Schibsted Grotesk   everything you read or operate: prose, descriptions,
+     Instrument Sans    everything you read or operate: prose, descriptions,
                          quotes, navigation, links, the colophon.
-     Commit Mono         metadata: dates, counts, camera settings, code,
+     IBM Plex Mono       metadata: dates, counts, camera settings, code,
                          tags. Never in capitals; data is not a heading.
 
    Display and page titles lead; section headings, item names and captions
@@ -121,7 +121,7 @@ button {
   font-family: var(--sans);
 }
 
-/* Schibsted Grotesk: reading and interface ------------------------------ */
+/* Instrument Sans: reading and interface ------------------------------- */
 
 .prose {
   font-size: var(--text-md);
@@ -146,6 +146,11 @@ button {
 .sidenote {
   font-size: var(--text-sm);
   line-height: var(--lh-normal);
+}
+
+.toc-summary,
+.toc-link[aria-current] {
+  font-weight: var(--w-semibold);
 }
 
 .quip-gloss {
@@ -179,8 +184,10 @@ a.tag-link,
 .head-links,
 .band-label a,
 .back,
-.to-top,
 .more,
+.lightbox-close,
+.lightbox-step,
+.lightbox-details-toggle,
 .post-nav-label,
 .site-footer,
 .label,
@@ -203,16 +210,13 @@ a.tag-link,
   line-height: var(--lh-normal);
 }
 
-.to-top-arrow {
-  font-size: var(--text-md);
-  line-height: var(--lh-tight);
+.toc-subsection-groups > li > p {
+  font-weight: var(--w-semibold);
 }
 
-/* Commit Mono: metadata --------------------------------------------------- */
+/* IBM Plex Mono: metadata ------------------------------------------------- */
 
 .log-date,
-.log-tags,
-.tag,
 .tag-link span,
 .count,
 .byline-role,
@@ -225,7 +229,6 @@ a.tag-link,
 .exif dt,
 .cv-location,
 .cv-skills dt,
-.lightbox-close,
 .lightbox-status,
 .post-cover figcaption,
 .prose figcaption,
@@ -247,7 +250,7 @@ a.tag-link,
 .eyebrow,
 .project-meta,
 .photo-date,
-.byline-time,
+.lightbox-status,
 .page-head .updated,
 .count,
 .chart-x .chart-axis,
@@ -268,23 +271,10 @@ a.tag-link,
   line-height: var(--lh-tight);
 }
 
-.sidenote-number::after,
+.sidenote-number,
 .sidenote-ref {
   font-family: var(--mono);
   font-size: var(--text-xs);
-  line-height: var(--lh-tight);
-}
-
-@container page (max-width: 68.6875rem) {
-  .sidenote-ref {
-    font-size: var(--text-lg);
-    line-height: var(--lh-tight);
-  }
-
-  .sidenote-ref::after {
-    font-size: var(--text-base);
-    line-height: var(--lh-tight);
-  }
 }
 
 .photo-note {
@@ -293,12 +283,17 @@ a.tag-link,
 }
 
 #lightbox .photo-heading {
-  font-size: var(--text-lg);
+  font-size: var(--text-md);
+  line-height: var(--lh-snug);
 }
 
 #lightbox .photo-note {
   font-size: var(--text-base);
-  line-height: var(--lh-normal);
+  line-height: var(--lh-relaxed);
+}
+
+#lightbox .exif-title {
+  font-size: var(--text-base);
 }
 
 @container page (width < 48rem) {

@@ -12,20 +12,11 @@ html {
   -webkit-text-size-adjust: 100%;
   /* The scrollbar gutter shows the root background, not the body's. */
   background: var(--bg);
-  scroll-padding-top: var(--anchor-clearance, 1rem);
+  scroll-padding-top: 1rem;
   overflow-y: scroll;
   scroll-behavior: smooth;
   scrollbar-gutter: stable;
   scrollbar-color: var(--rule-strong) transparent;
-}
-
-@media (min-width: 48em) {
-  html {
-    scroll-padding-top: var(
-      --anchor-clearance,
-      calc(5rem + env(safe-area-inset-top, 0px))
-    );
-  }
 }
 
 body {
@@ -130,7 +121,7 @@ button {
   background: var(--ink);
   color: var(--bg);
   transform: translateY(calc(-100% - 4px));
-  transition: transform 150ms ease;
+  transition: transform 150ms var(--ease);
 }
 
 .skip-link:focus {
@@ -262,7 +253,7 @@ main {
 @container page (min-width: 72rem) {
   .band-label {
     position: sticky;
-    top: calc(var(--header-height, 4rem) + 1.5rem);
+    top: 1.5rem;
     align-self: start;
     flex-direction: column;
     gap: 0.5rem;
@@ -282,8 +273,8 @@ main {
 .prose a,
 .site-nav a {
   transition:
-    color 150ms ease-out,
-    text-decoration-color 150ms ease-out;
+    color 150ms var(--ease),
+    text-decoration-color 150ms var(--ease);
 }
 
 .link-ext {
@@ -303,26 +294,14 @@ main {
   gap: 0.4rem;
   min-height: 44px;
   color: var(--ink-2);
-  transition: color 150ms ease;
+  transition: color 150ms var(--ease);
 }
 
 /* Header ------------------------------------------------------------------ */
 
 .site-header {
-  position: relative;
-  top: 0;
-  z-index: 50;
   padding-block: 0.5rem;
   padding-top: max(0.5rem, env(safe-area-inset-top));
-  background: color-mix(in srgb, var(--bg) 88%, transparent);
-  border-bottom: 1px solid var(--rule);
-  backdrop-filter: blur(14px) saturate(1.2);
-}
-
-@container page (min-width: 48rem) {
-  .site-header {
-    position: sticky;
-  }
 }
 
 .site-header .row {
@@ -384,7 +363,7 @@ main {
   margin-inline-end: 0.375rem;
   color: var(--ink);
   transition:
-    color 150ms ease,
+    color 150ms var(--ease),
     scale 120ms var(--ease);
 }
 
@@ -395,13 +374,22 @@ main {
   }
 }
 
+/* Without scripting the palette still follows the OS, but there is no switch. */
+@media (scripting: none) {
+  .theme-toggle {
+    display: none;
+  }
+}
+
 .theme-toggle svg {
   grid-area: 1 / 1;
   width: 1rem;
   height: 1rem;
-  transition: transform 150ms ease;
+  transition: transform 150ms var(--ease);
 }
 
+/* Light shows the sun. Dark shows the moon: by choice, or by the OS when
+   nothing has been chosen. */
 .theme-toggle .moon {
   transform: scale(0) rotate(90deg);
 }
@@ -414,13 +402,21 @@ main {
   transform: none;
 }
 
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .theme-toggle .sun {
+    transform: scale(0) rotate(-90deg);
+  }
+
+  :root:not([data-theme]) .theme-toggle .moon {
+    transform: none;
+  }
+}
+
 /* Footer: the colophon. A book ends quietly; so does every page. -------- */
 
 .site-footer {
   margin-top: 2.5rem;
-  /* Let the last footer line scroll completely above the corner utility. */
-  margin-bottom: calc(2rem + max(44px, 2.75rem));
-  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));
   color: var(--ink-2);
 }
 
@@ -462,136 +458,6 @@ main {
   color: var(--ink);
 }
 
-/* Back to top ------------------------------------------------------------- */
-
-.to-top {
-  position: fixed;
-  right: max(1rem, env(safe-area-inset-right, 0px));
-  bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
-  z-index: 40;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0;
-  background: var(--bg);
-  border: 1px solid transparent;
-  color: var(--ink-2);
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 160ms var(--ease),
-    scale 120ms var(--ease),
-    background-color 150ms ease,
-    color 150ms ease,
-    border-color 150ms ease;
-}
-
-/* A genuine empty gutter, aligned with the TOC on wide articles. Geometry is
-   measured rather than guessed from viewport width, including enlarged text. */
-.to-top[data-docked="true"] {
-  left: var(--to-top-left);
-  right: auto;
-  bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));
-}
-
-.to-top:is(:hover, :focus-visible) {
-  color: var(--ink);
-  border-color: var(--control);
-}
-
-/* The label is available on demand, not permanent reading-page furniture.
-   Its bridge keeps it hoverable; Escape dismisses it without moving focus. */
-.to-top-tooltip {
-  position: absolute;
-  inset-inline-end: 0;
-  bottom: calc(100% + 0.5rem);
-  padding: 0.35rem 0.5rem;
-  max-width: calc(100vw - 2rem);
-  background: var(--bg);
-  border: 1px solid var(--control);
-  color: var(--ink);
-  white-space: nowrap;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.to-top-tooltip::after {
-  content: "";
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 0.5rem;
-}
-
-.to-top[data-docked="true"] .to-top-tooltip {
-  inset-inline-end: auto;
-  inset-inline-start: calc(100% + 0.5rem);
-  top: 50%;
-  bottom: auto;
-  transform: translateY(-50%);
-}
-
-.to-top[data-docked="true"] .to-top-tooltip::after {
-  inset: 0 auto 0 auto;
-  inset-inline-end: 100%;
-  width: 0.5rem;
-  height: auto;
-}
-
-.to-top:focus-visible:not([data-tooltip-dismissed]) .to-top-tooltip {
-  visibility: visible;
-  pointer-events: auto;
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .to-top:hover:not([data-tooltip-dismissed]) .to-top-tooltip {
-    visibility: visible;
-    pointer-events: auto;
-  }
-}
-
-/* Reading progress: an accent stroke that runs clockwise round the button. */
-.to-top-ring {
-  position: absolute;
-  inset: -1px;
-  width: calc(100% + 2px);
-  height: calc(100% + 2px);
-  overflow: visible;
-  pointer-events: none;
-}
-
-.to-top-ring rect {
-  fill: none;
-  stroke: color-mix(in srgb, var(--accent) 60%, var(--ink-3));
-  stroke-width: 1;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-}
-
-.to-top:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-  transition: none;
-}
-
-.to-top[data-visible="true"] {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-@media (scripting: none) {
-  .to-top {
-    position: static;
-    align-self: end;
-    margin: 0 var(--pad) var(--pad);
-    border-color: var(--control);
-    opacity: 1;
-    pointer-events: auto;
-  }
-}
-
 /* Rows: the ledger ------------------------------------------------------- */
 
 .log {
@@ -624,14 +490,6 @@ main {
   text-wrap: pretty;
 }
 
-.log-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 0.9rem;
-  margin-top: 0.5rem;
-  color: var(--ink-3);
-}
-
 @media (max-width: 520px) {
   .log-row {
     grid-template-columns: minmax(0, 1fr);
@@ -644,13 +502,6 @@ main {
   .log-date br {
     display: none;
   }
-}
-
-.tag {
-  display: inline-block;
-  padding: 0.05rem 0.45rem;
-  border: 1px solid var(--rule-strong);
-  color: var(--ink-2);
 }
 
 .tag-list {
@@ -668,8 +519,8 @@ a.tag-link {
   border: 1px solid var(--control);
   color: var(--ink-2);
   transition:
-    border-color 150ms ease,
-    color 150ms ease;
+    border-color 150ms var(--ease),
+    color 150ms var(--ease);
 }
 
 a.tag-link span {
@@ -691,7 +542,7 @@ a.tag-link[aria-current] span {
   color: inherit;
 }
 
-/* What a thing is, before what it says: "2025-06-04 / 5 MIN READ". */
+/* Publication metadata, before the title. */
 .eyebrow {
   display: flex;
   flex-wrap: wrap;

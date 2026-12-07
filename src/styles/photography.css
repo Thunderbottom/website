@@ -28,7 +28,7 @@
   display: block;
   width: 100%;
   height: auto;
-  background: var(--bg-sunk);
+  background: var(--placeholder, var(--bg-sunk));
 }
 
 .photo-title {
@@ -152,7 +152,6 @@ main:has(> .wrap > .photo-page) {
   color: var(--ink);
   overflow: hidden;
   overscroll-behavior: contain;
-  touch-action: pan-y pinch-zoom;
 }
 
 #lightbox[open] {
@@ -162,6 +161,7 @@ main:has(> .wrap > .photo-page) {
 
 html:has(#lightbox[open]) {
   overflow: hidden;
+  scrollbar-gutter: auto;
   overscroll-behavior-x: none;
 }
 
@@ -174,16 +174,15 @@ html:has(#lightbox[open]) body {
   grid-template-columns: minmax(0, 1fr) auto;
   grid-row: 1;
   align-items: center;
-  gap: 0.375rem;
-  padding: max(0.5rem, env(safe-area-inset-top))
-    max(0.5rem, env(safe-area-inset-right)) 0.5rem
-    max(0.5rem, env(safe-area-inset-left));
+  column-gap: 0.5rem;
+  padding: max(0.125rem, env(safe-area-inset-top))
+    max(0.5rem, env(safe-area-inset-right)) 0.125rem
+    max(0.875rem, env(safe-area-inset-left));
   border-bottom: 1px solid var(--rule);
 }
 
 .lightbox-status {
   grid-area: 1 / 1;
-  padding-inline: 0.5rem;
   overflow-wrap: anywhere;
   color: var(--ink-2);
 }
@@ -198,32 +197,12 @@ html:has(#lightbox[open]) body {
 
 .lightbox-close {
   grid-area: 1 / 2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  padding-inline: 0.65rem;
-}
-
-.lightbox-close kbd {
-  padding: 0 0.3em;
-  border: 1px solid var(--control);
-  color: var(--ink-2);
 }
 
 @container page (width < 23rem) {
-  .lightbox-status {
+  .lightbox-status[data-message] {
     grid-area: 2 / 1 / auto / -1;
-  }
-
-  .lightbox-close kbd {
-    display: none;
-  }
-}
-
-@media (pointer: coarse) {
-  .lightbox-close kbd {
-    display: none;
+    padding-bottom: 0.25rem;
   }
 }
 
@@ -232,9 +211,9 @@ html:has(#lightbox[open]) body {
   grid-row: 3;
   grid-template-columns: repeat(2, 1fr);
   gap: 0.5rem;
-  padding: 0.375rem max(var(--pad), env(safe-area-inset-right))
-    max(0.375rem, env(safe-area-inset-bottom))
-    max(var(--pad), env(safe-area-inset-left));
+  padding: 0.125rem max(0.5rem, env(safe-area-inset-right))
+    max(0.125rem, env(safe-area-inset-bottom))
+    max(0.5rem, env(safe-area-inset-left));
   border-top: 1px solid var(--rule);
 }
 
@@ -242,19 +221,13 @@ html:has(#lightbox[open]) body {
   display: none;
 }
 
-.lightbox-step {
-  display: grid;
-  place-items: center;
-  min-width: max(44px, 2.25rem);
-}
-
 .lightbox-step.prev {
-  justify-self: end;
+  justify-self: start;
 }
 
 .lightbox-step.next {
   grid-column: 2;
-  justify-self: start;
+  justify-self: end;
 }
 
 .lightbox-step[hidden] {
@@ -265,21 +238,35 @@ html:has(#lightbox[open]) body {
   transform: scaleX(-1);
 }
 
-.lightbox-step svg {
+:is(.lightbox-step, .lightbox-close, .lightbox-details-toggle) svg {
+  flex: none;
   width: 1rem;
   height: 1rem;
 }
 
 .lightbox-step,
-.lightbox-close {
-  min-height: max(44px, 2.25rem);
-  border: 1px solid var(--control);
-  color: var(--ink);
+.lightbox-close,
+.lightbox-details-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  min-width: 44px;
+  min-height: 44px;
+  padding-inline: 0.5rem;
+  color: var(--ink-2);
 }
 
-:is(.lightbox-step, .lightbox-close):is(:hover, :focus-visible) {
+:is(.lightbox-step, .lightbox-close, .lightbox-details-toggle):is(
+  :hover,
+  :focus-visible,
+  [aria-expanded="true"]
+) {
   color: var(--accent);
-  border-color: var(--accent);
+}
+
+:is(.lightbox-body, .lightbox-details):focus-visible {
+  outline-offset: -2px;
 }
 
 .lightbox-body {
@@ -293,12 +280,8 @@ html:has(#lightbox[open]) body {
 #lightbox .photo-page {
   display: grid;
   /* Leave a minimum image area when enlarged text needs the overflow fallback. */
-  grid-template-rows: minmax(min(25dvh, 10rem), 1fr) auto;
+  grid-template-rows: minmax(min(26dvh, 12rem), 1fr) auto;
   min-height: 100%;
-}
-
-#lightbox .photo-back {
-  display: none;
 }
 
 #lightbox .photo-stage {
@@ -306,6 +289,11 @@ html:has(#lightbox[open]) body {
   place-items: center;
   container-type: size;
   padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+  touch-action: pan-y pinch-zoom;
+}
+
+#lightbox[data-zoomed] .photo-stage {
+  touch-action: auto;
 }
 
 #lightbox .photo-stage img {
@@ -314,37 +302,109 @@ html:has(#lightbox[open]) body {
 }
 
 #lightbox .photo-info {
+  --viewer-gutter: 0.875rem;
   display: grid;
-  align-items: start;
-  gap: 0.75rem 2rem;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 0.625rem;
   width: 100%;
-  padding: 0.75rem max(var(--pad), env(safe-area-inset-right))
-    max(0.75rem, env(safe-area-inset-bottom))
-    max(var(--pad), env(safe-area-inset-left));
+  padding: 0;
   border-top: 1px solid var(--rule);
 }
 
+#lightbox .photo-text {
+  padding: 0.625rem 0 0.625rem
+    max(var(--viewer-gutter), env(safe-area-inset-left));
+  overflow-wrap: anywhere;
+}
+
+#lightbox .photo-text:only-child {
+  grid-column: 1 / -1;
+  padding-inline-end: max(var(--viewer-gutter), env(safe-area-inset-right));
+}
+
+#lightbox .photo-heading {
+  text-wrap: unset;
+}
+
+#lightbox .photo-date {
+  margin-top: 0.125rem;
+}
+
+#lightbox .lightbox-details-toggle {
+  margin: 0 max(var(--viewer-gutter), env(safe-area-inset-right)) 0 0;
+  border: 1px solid var(--control);
+  padding-inline: 0.625rem;
+}
+
+#lightbox .lightbox-details-toggle:is(:hover, [aria-expanded="true"]) {
+  border-color: var(--accent);
+}
+
+.lightbox-details-toggle svg {
+  rotate: -90deg;
+}
+
+.lightbox-details-toggle[aria-expanded="true"] svg {
+  rotate: 90deg;
+}
+
+#lightbox .lightbox-details {
+  grid-column: 1 / -1;
+  max-height: min(44dvh, 24rem);
+  margin: 0;
+  padding: 0.875rem max(var(--viewer-gutter), env(safe-area-inset-right)) 1rem
+    max(var(--viewer-gutter), env(safe-area-inset-left));
+  border-top: 1px solid var(--rule);
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+#lightbox .photo-note {
+  margin: 0;
+}
+
 #lightbox .photo-exif {
-  margin-top: 0;
-  padding-top: 0;
+  padding: 0;
   border: 0;
 }
 
+#lightbox .photo-note + .photo-exif {
+  margin-top: 1rem;
+}
+
 #lightbox .exif-title {
-  margin-bottom: 0.375rem;
+  margin-bottom: 0.5rem;
 }
 
 #lightbox .exif {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
-  gap: 0.375rem 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: 0.5rem 0.75rem;
 }
 
 #lightbox .exif dt {
   margin-bottom: 0;
 }
 
-#lightbox .photo-note {
-  margin-top: 0.375rem;
+/* Keep a readable measure at high text zoom instead of forcing the
+   heading and Details into two slivers. Icon labels remain accessible. */
+@container page (width < 17rem) {
+  #lightbox .photo-text {
+    grid-column: 1 / -1;
+    padding-inline-end: max(var(--viewer-gutter), env(safe-area-inset-right));
+  }
+
+  #lightbox .lightbox-details-toggle {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin: 0 0 0.5rem max(var(--viewer-gutter), env(safe-area-inset-left));
+  }
+}
+
+@container page (width < 11rem) {
+  .lightbox-step span {
+    display: none;
+  }
 }
 
 @container page (min-width: 48rem) {
@@ -366,17 +426,31 @@ html:has(#lightbox[open]) body {
   }
 
   #lightbox .photo-info {
-    grid-template-columns: minmax(0, 1fr) minmax(0, min(46%, 33rem));
-    padding-inline: max(4rem, env(safe-area-inset-left))
-      max(4rem, env(safe-area-inset-right));
+    --viewer-gutter: 4rem;
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
-  #lightbox .exif {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  #lightbox .lightbox-details-toggle {
+    margin-inline-end: max(3.5rem, env(safe-area-inset-right));
+  }
+
+  #lightbox .lightbox-details:not([hidden]):has(.photo-note + .photo-exif) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, min(48%, 33rem));
+    align-items: start;
+    gap: 2rem;
+  }
+
+  #lightbox .photo-note + .photo-exif {
+    margin-top: 0;
   }
 
   .lightbox-steps {
     display: contents;
+  }
+
+  .lightbox-step span {
+    display: none;
   }
 
   .lightbox-step:is(.prev, .next) {
@@ -384,7 +458,12 @@ html:has(#lightbox[open]) body {
     grid-row: 2;
     align-self: start;
     justify-self: center;
-    margin-top: 32dvh;
+    margin-top: min(36dvh, 28rem);
+    border: 1px solid var(--control);
+  }
+
+  .lightbox-step:is(:hover, :focus-visible) {
+    border-color: var(--accent);
   }
 
   .lightbox-step.prev {

@@ -12,9 +12,8 @@
    Playfair            names things (see typography.css). Weights 500-700
                        and its optical-size axis: a delicate display face at
                        120px, a sturdier, heavier one at 20px (77 KB).
-   Schibsted Grotesk   reading and interface. A newspaper grotesque: open
-                       apertures, a tailed l, distinct I/l/1. Weights 400-600.
-   Commit Mono         metadata: dates, counts, code, camera settings. */
+   Instrument Sans     reading and interface. Variable roman and italic.
+   IBM Plex Mono        metadata: dates, counts, code, camera settings. */
 
 :root {
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -24,10 +23,9 @@
 
        | margin 13 | 3 | text 38 | 2 | side 12 |     = 68rem, plus padding
 
-     The margin holds labels, years, dates and the table of contents; the
-     text column holds what you read; the side column holds sidenotes, and
-     anything that wants more room spans text + side. On narrow screens the
-     columns collapse into the text column. */
+     The margin holds labels, years and dates; anything that wants more room
+     spans text + side. On narrow screens the columns collapse into the text
+     column. Posts use their own three-column measure in prose.css. */
   --pad: clamp(1rem, 4vw, 2rem);
   --margin: 13rem;
   --gutter: 3rem;
@@ -52,7 +50,6 @@
   --text-lg: 1.3125rem; /* 21 lede, captions, small headings   */
   --text-item: 1.4375rem; /* 23 names in writing and project lists */
   --text-xl: 1.75rem; /*  28  h2 in an article, margin labels   */
-  --text-2xl: clamp(1.75rem, 1.35rem + 1.4vw, 2.375rem); /* 28-38 */
   --text-headline: clamp(2.25rem, 1.55rem + 2.4vw, 3.5rem); /* 36-56 */
   --text-title: clamp(2.75rem, 1.6rem + 4vw, 4.75rem); /* 44-76 */
   --text-display: clamp(3rem, 0.9rem + 7.2vw, 7.75rem); /* 48-124 */

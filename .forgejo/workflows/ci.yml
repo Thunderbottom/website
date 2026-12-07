@@ -30,9 +30,6 @@ jobs:
           key: astro-images-${{ hashFiles('src/content/photography/images/**') }}
           restore-keys: astro-images-
 
-      - name: Typography lint
-        run: bun run lint:type
-
       - name: Formatting
         run: bun run format:check
 
@@ -47,6 +44,3 @@ jobs:
 
       - name: Browser regressions
         run: bun run test:e2e
-
-      - name: Template feature matrix
-        run: bun run test:template

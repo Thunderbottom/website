@@ -1,9 +1,3 @@
-/** Reading time from a raw Markdown/MDX body, at 200 words a minute. */
-export function getBodyReadingTime(body?: string): string {
-  const words = body?.split(/\s+/).filter(Boolean).length ?? 0;
-  return `${Math.max(1, Math.ceil(words / 200))} min read`;
-}
-
 function extractDate(item: {
   data?: { date: string | Date };
   date?: string | Date;

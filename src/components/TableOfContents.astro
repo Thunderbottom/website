@@ -7,10 +7,11 @@ interface Heading {
 
 interface Props {
   headings: Heading[];
-  defaultOpen?: boolean;
+  open?: boolean;
+  compactSubsections?: boolean;
 }
 
-const { headings, defaultOpen = true } = Astro.props;
+const { headings, open = false, compactSubsections = false } = Astro.props;
 
 // Nest each h3 under the h2 before it. An h3 with no preceding h2 gets its own
 // top-level entry so nothing is lost.
@@ -20,12 +21,13 @@ for (const h of headings) {
   if (h.depth === 3 && last) last.children.push(h);
   else groups.push({ slug: h.slug, text: h.text, children: [] });
 }
+const withSubsections = groups.filter((group) => group.children.length > 0);
 ---
 
 {headings.length > 0 && (
-  <details open={defaultOpen}>
+  <details open={open}>
     <summary class="toc-summary">
-      <span>on this page</span>
+      <span>On this page</span>
       <svg
         xmlns="http://www.w3.org/2000/svg"
         width="10"
@@ -42,7 +44,7 @@ for (const h of headings) {
         <path d="m6 9 6 6 6-6" />
       </svg>
     </summary>
-    <nav aria-label="Table of contents">
+    <nav aria-label="On this page">
       <ul class="toc-list" role="list">
         {groups.map((group) => (
           <li data-group>
@@ -51,9 +53,9 @@ for (const h of headings) {
               class="toc-link"
               data-heading={group.slug}
             >
-              {group.text}
+              <span>{group.text}</span>
             </a>
-            {group.children.length > 0 && (
+            {!compactSubsections && group.children.length > 0 && (
               <ul class="toc-sub" role="list">
                 {group.children.map((child) => (
                   <li>
@@ -62,7 +64,7 @@ for (const h of headings) {
                       class="toc-link sub"
                       data-heading={child.slug}
                     >
-                      {child.text}
+                      <span>{child.text}</span>
                     </a>
                   </li>
                 ))}
@@ -71,6 +73,31 @@ for (const h of headings) {
           </li>
         ))}
       </ul>
+      {compactSubsections && withSubsections.length > 0 && (
+        <details class="toc-subsections">
+          <summary>Subsections</summary>
+          <ul class="toc-subsection-groups" role="list">
+            {withSubsections.map((group) => (
+              <li>
+                <p>{group.text}</p>
+                <ul class="toc-sub" role="list">
+                  {group.children.map((child) => (
+                    <li>
+                      <a
+                        href={`#${child.slug}`}
+                        class="toc-link sub"
+                        data-heading={child.slug}
+                      >
+                        <span>{child.text}</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </nav>
   </details>
 )}
@@ -85,8 +112,6 @@ for (const h of headings) {
   // line it can never get to. A passive scroll listener, throttled to one
   // update per frame, drives it; observers only report threshold crossings,
   // which is not enough for a line that moves.
-  const MIN_LINE = 112; // just under the sticky header, in px
-
   function initTOC() {
     const lists = document.querySelectorAll<HTMLElement>(".toc-list");
     const links = Array.from(
@@ -105,10 +130,7 @@ for (const h of headings) {
 
     function readingLine(): number {
       const vh = window.innerHeight;
-      const headerBottom =
-        document.querySelector(".site-header")?.getBoundingClientRect()
-          .bottom ?? 0;
-      const line = Math.max(MIN_LINE, headerBottom + 16, vh * 0.3);
+      const line = vh * 0.3;
       const root = document.documentElement;
       if (root.scrollHeight <= vh) return line;
       const remaining = root.scrollHeight - vh - window.scrollY;
@@ -118,7 +140,7 @@ for (const h of headings) {
 
     function activeId(): string {
       const line = readingLine();
-      let id = "";
+      let id = headings[0].id;
       for (const h of headings) {
         if (h.getBoundingClientRect().top <= line) id = h.id;
         else break;
@@ -140,7 +162,7 @@ for (const h of headings) {
         // Don't move the rail while someone is navigating it with a keyboard.
         if (list.contains(document.activeElement)) continue;
         // Keep the active entry visible inside the scrollable rail.
-        const rail = list.closest<HTMLElement>(".post-toc-sticky");
+        const rail = list.closest<HTMLElement>(".post-toc-side nav");
         const link = list.querySelector<HTMLElement>(".toc-active");
         if (rail && link && rail.scrollHeight > rail.clientHeight) {
           const r = rail.getBoundingClientRect();

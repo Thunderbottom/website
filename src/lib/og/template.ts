@@ -13,9 +13,7 @@ export interface OgCard {
   kind?: string;
   /** Mono facts in the margin: a date, a reading time, a byline. */
   meta?: string[];
-  /** A short index of the section's latest entries: date or label, then name. */
-  items?: { label: string; title: string }[];
-  /** A strip of photographs under the title (the home page, the gallery). */
+  /** A strip of photographs under the title (the home page). */
   photos?: ProcessedPhoto[];
   /** One photograph beside its title and camera settings (a photo page). */
   photo?: ProcessedPhoto;
@@ -289,10 +287,8 @@ export async function generateOgTemplate(
       ],
     );
   } else {
-    // Text first: the margin on the left holds the facts, the text column
-    // the title and, on an index page, the latest entries.
-    const items = card.items ?? [];
-    const listed = items.length > 0;
+    // Text first: the margin on the left holds the facts, the text column the
+    // title and what it says.
     tree = box(
       {
         width: W,
@@ -307,100 +303,43 @@ export async function generateOgTemplate(
           [brand(32), kind],
         ),
         box({ flex: 1, paddingTop: 36, flexDirection: "column" }, [
-          box({ flex: listed ? undefined : 1 }, [
+          box({ flex: 1 }, [
             box(
               {
                 width: MARGIN_COL,
                 flexShrink: 0,
                 flexDirection: "column",
                 gap: 8,
-                paddingTop: listed ? 0 : 14,
+                paddingTop: 14,
               },
               (card.meta ?? []).map((part) =>
                 box({ fontFamily: mono, fontSize: 21, color: ink3 }, part),
               ),
             ),
             box({ flexDirection: "column", flex: 1 }, [
-              title(titleSize(card.title, listed ? 80 : 76), listed ? 1 : 3),
-              subtitle(listed ? 1 : 3, {
-                marginTop: listed ? 10 : 28,
-                fontSize: listed ? 28 : 32,
-              }),
+              title(titleSize(card.title, 76), 3),
+              subtitle(3, { marginTop: 28, fontSize: 32 }),
             ]),
           ]),
-          ...(listed
-            ? [
-                box(
-                  {
-                    flexDirection: "column",
-                    marginTop: "auto",
-                    borderTop: `1px solid ${rule}`,
-                  },
-                  items.slice(0, 3).map((item) =>
-                    box(
-                      {
-                        alignItems: "baseline",
-                        height: 68,
-                        borderBottom: `1px solid ${rule}`,
-                      },
-                      [
-                        box(
-                          {
-                            width: MARGIN_COL,
-                            flexShrink: 0,
-                            fontFamily: mono,
-                            fontSize: 20,
-                            color: ink3,
-                            ...clamp(1),
-                          },
-                          item.label,
-                        ),
-                        box(
-                          {
-                            flex: 1,
-                            fontFamily: serif,
-                            fontWeight: 600,
-                            fontSize: 32,
-                            letterSpacing: -0.4,
-                            color: ink,
-                            ...clamp(1),
-                          },
-                          item.title,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ]
-            : []),
         ]),
-        ...(listed
-          ? []
-          : [
-              box(
-                {
-                  borderTop: `1px solid ${rule}`,
-                  paddingTop: 22,
-                  justifyContent: "space-between",
-                  alignItems: "baseline",
-                },
-                [
-                  box(
-                    {
-                      fontFamily: serif,
-                      fontWeight: 600,
-                      fontSize: 28,
-                      color: ink,
-                    },
-                    SITE.NAME,
-                  ),
-                  box(
-                    { fontFamily: mono, fontSize: 20, color: ink3 },
-                    SITE.DESCRIPTION,
-                  ),
-                ],
-              ),
-            ]),
+        box(
+          {
+            borderTop: `1px solid ${rule}`,
+            paddingTop: 22,
+            justifyContent: "space-between",
+            alignItems: "baseline",
+          },
+          [
+            box(
+              { fontFamily: serif, fontWeight: 600, fontSize: 28, color: ink },
+              SITE.NAME,
+            ),
+            box(
+              { fontFamily: mono, fontSize: 20, color: ink3 },
+              SITE.DESCRIPTION,
+            ),
+          ],
+        ),
       ],
     );
   }

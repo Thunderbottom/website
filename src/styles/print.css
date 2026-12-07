@@ -4,8 +4,8 @@
 
 @media print {
   .site-header,
+  .reading-brand,
   .site-footer,
-  .to-top,
   .post-nav,
   .heading-anchor,
   .post-toc-side,
@@ -35,12 +35,18 @@
     word-break: break-all;
   }
 
+  .post-layout,
+  .post-main .sidenote-row {
+    display: block;
+    inline-size: auto;
+  }
+
+  .post-main .sidenote-group {
+    margin-block-start: 0.75rem;
+  }
+
   .sidenote {
-    float: none !important;
-    width: 100% !important;
-    margin: 1rem 0 !important;
-    padding-left: 0.5rem !important;
-    border-left: 1px solid #999 !important;
+    break-inside: avoid;
   }
 
   /* The resume prints as a resume: compact, and without links to other pages. */

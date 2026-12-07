@@ -1,10 +1,8 @@
 ---
 import { render } from "astro:content";
 import Message from "@components/Message.astro";
-import Sidenote from "@components/Sidenote.astro";
 import Chart from "@components/Chart.astro";
 import { formatDate } from "@lib/config";
-import { parseTags } from "@lib/utils";
 import { noteHeadline, noteHref, type Note } from "@lib/writing";
 
 interface Props {
@@ -18,7 +16,6 @@ interface Props {
 const { note, compact = false, showKind = false } = Astro.props;
 const href = noteHref(note);
 const date = new Date(note.data.date).toISOString();
-const labels = [...(showKind ? ["note"] : []), ...parseTags(note.data.tags)];
 const { Content } = compact ? { Content: null } : await render(note);
 ---
 
@@ -29,13 +26,7 @@ const { Content } = compact ? { Content: null } : await render(note);
     </time>
     <span>
       <span class="log-title">{noteHeadline(note)}</span>
-      {labels.length > 0 && (
-        <span class="log-tags">
-          {labels.map((label) => (
-            <span>{label}</span>
-          ))}
-        </span>
-      )}
+      {showKind && <span class="log-tags">note</span>}
     </span>
   </a>
 ) : (
@@ -52,15 +43,9 @@ const { Content } = compact ? { Content: null } : await render(note);
         </h3>
       )}
       <div class="prose note-body">
-        {Content && <Content components={{ Message, Sidenote, Chart }} />}
+        {Content && <Content components={{ Message, Chart }} />}
       </div>
-      {labels.length > 0 && (
-        <span class="log-tags">
-          {labels.map((label) => (
-            <span>{label}</span>
-          ))}
-        </span>
-      )}
+      {showKind && <span class="log-tags">note</span>}
     </div>
   </article>
 )}

@@ -1,0 +1,31 @@
+---
+import Link from "@components/Link.astro";
+import PageHeader from "@components/PageHeader.astro";
+
+interface Props {
+  title: string;
+  description: string;
+  hasTopics: boolean;
+  feeds: { label: string; href: string }[];
+}
+
+const { title, description, hasTopics, feeds } = Astro.props;
+---
+
+<div class="head-row">
+  <PageHeader {title} {description} />
+  {(hasTopics || feeds.length > 0) && (
+    <nav class="head-links" aria-label="Explore writing">
+      {hasTopics && (
+        <Link href="/tags" underline>
+          Browse by topic
+        </Link>
+      )}
+      {feeds.map((feed) => (
+        <Link href={feed.href} underline>
+          {feeds.length > 1 ? `${feed.label} RSS` : "RSS"}
+        </Link>
+      ))}
+    </nav>
+  )}
+</div>

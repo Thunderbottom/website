@@ -19,11 +19,35 @@ const entries = sequence?.map((photo) => ({
   data-sequence={entries ? JSON.stringify(entries) : undefined}
 >
   <div class="lightbox-toolbar">
-    <button type="button" class="lightbox-close" data-lightbox-close>
-      Close <kbd>Esc</kbd>
+    <button type="button" class="lightbox-close" data-lightbox-close autofocus>
+      Close
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        aria-hidden="true"
+      >
+        <path
+          d="m4 4 8 8M12 4l-8 8"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+      </svg>
     </button>
-    <p class="lightbox-status" role="status"></p>
+    <p class="lightbox-status" role="status" aria-atomic="true"></p>
   </div>
+  <div
+    class="lightbox-body"
+    role="region"
+    aria-label="Photograph and caption"
+    tabindex="0"
+    aria-busy="false"
+  ></div>
+  <!-- After the body in the DOM so Tab follows the visual reading order:
+       Close, photograph and Details, then Newer and Older. The grid places
+       them. -->
   <div class="lightbox-steps">
     <button
       type="button"
@@ -33,6 +57,7 @@ const entries = sequence?.map((photo) => ({
       hidden
     >
       <IconChevronLeft />
+      <span>Newer</span>
     </button>
     <button
       type="button"
@@ -41,16 +66,29 @@ const entries = sequence?.map((photo) => ({
       aria-label="Older photo"
       hidden
     >
+      <span>Older</span>
       <IconChevronLeft />
     </button>
   </div>
-  <div
-    class="lightbox-body"
-    role="region"
-    aria-label="Photograph and caption"
-    tabindex="0"
-    aria-busy="false"
-  ></div>
+  <template id="lightbox-disclosure">
+    <button
+      type="button"
+      class="lightbox-details-toggle"
+      aria-expanded="false"
+      aria-controls="lightbox-details"
+    >
+      Details
+      <IconChevronLeft />
+    </button>
+    <div
+      id="lightbox-details"
+      class="lightbox-details"
+      role="region"
+      aria-label="Photo details"
+      tabindex="0"
+      hidden
+    ></div>
+  </template>
 </dialog>
 
 <script>
@@ -127,6 +165,39 @@ const entries = sequence?.map((photo) => ({
       }
     }
 
+    const disclosure = dialog.querySelector<HTMLTemplateElement>(
+      "#lightbox-disclosure",
+    )!;
+
+    function prepareDetails(content: DocumentFragment) {
+      const info = content.querySelector(".photo-info");
+      const story = info?.querySelector(".photo-note");
+      const exif = info?.querySelector(".photo-exif");
+      if (!info || (!story && !exif)) return;
+      const controls = disclosure.content.cloneNode(true) as DocumentFragment;
+      const details = controls.querySelector(".lightbox-details")!;
+      if (story) details.append(story);
+      if (exif) details.append(exif);
+      info.append(controls);
+    }
+
+    function toggleDetails(button: HTMLButtonElement, open: boolean) {
+      const details = body!.querySelector<HTMLElement>(".lightbox-details")!;
+      if (!open && details.contains(document.activeElement)) button.focus();
+      button.setAttribute("aria-expanded", String(open));
+      details.hidden = !open;
+      if (!open) {
+        details.scrollTop = 0;
+      } else if (
+        details.getBoundingClientRect().bottom >
+        body!.getBoundingClientRect().bottom
+      ) {
+        // At large text sizes or in a short viewport, reveal the panel
+        // without moving keyboard focus off the disclosure button.
+        details.scrollIntoView({ block: "nearest", behavior: "instant" });
+      }
+    }
+
     function syncSteps() {
       dialog!
         .querySelectorAll<HTMLButtonElement>("[data-lightbox-step]")
@@ -158,6 +229,7 @@ const entries = sequence?.map((photo) => ({
       else if (historyMode === "replace")
         history.replaceState({ lightbox: true }, "", photo.path);
       body!.setAttribute("aria-busy", "true");
+      status!.dataset.message = "";
       status!.textContent = `Loading photo ${index + 1} of ${photos.length}…`;
       dialog!.setAttribute("aria-label", photo.title);
       if (!dialog!.open) dialog!.showModal();
@@ -178,6 +250,8 @@ const entries = sequence?.map((photo) => ({
       const template = document.createElement("template");
       template.innerHTML = data.html;
       template.content.querySelector(".photo-nav")?.remove();
+      template.content.querySelector(".photo-back")?.remove();
+      prepareDetails(template.content);
       if (animateEntry)
         template.content
           .querySelector(".photo-page")
@@ -186,7 +260,8 @@ const entries = sequence?.map((photo) => ({
         template.content.querySelector<HTMLImageElement>(".photo-stage img");
       if (image) {
         const ar = Number(image.dataset.photoAr) || 1.5;
-        image.sizes = `(min-width: 48rem) min(calc(100vw - 8rem), calc(${ar} * 82dvh)), min(100vw, calc(${ar} * 68dvh))`;
+        image.sizes = `(min-width: 48rem) min(calc(100vw - 8rem), calc(${ar} * (100dvh - 7rem))), min(100vw, calc(${ar} * (100dvh - 10rem)))`;
+        image.draggable = false;
       }
       body!.replaceChildren(template.content);
       body!.inert = false;
@@ -199,10 +274,14 @@ const entries = sequence?.map((photo) => ({
         });
       if (request !== version) return;
       body!.setAttribute("aria-busy", "false");
+      status!.toggleAttribute("data-message", imageFailed);
       status!.textContent = imageFailed
         ? "Image unavailable. "
         : `${index + 1} of ${photos.length}`;
       if (imageFailed) {
+        // A broken image paints its alt text outside the stage at large text
+        // sizes. The status line already explains and offers the way out.
+        image!.hidden = true;
         const fallback = document.createElement("a");
         fallback.href = photo.path;
         fallback.textContent = "Open photo page";
@@ -256,6 +335,15 @@ const entries = sequence?.map((photo) => ({
       const arrow = target.closest<HTMLElement>("[data-lightbox-step]");
       if (arrow) step(arrow.dataset.lightboxStep === "prev" ? -1 : 1);
       if (target.closest("[data-lightbox-close]")) close();
+      const detailsButton = target.closest<HTMLButtonElement>(
+        ".lightbox-details-toggle",
+      );
+      if (detailsButton) {
+        toggleDetails(
+          detailsButton,
+          detailsButton.getAttribute("aria-expanded") !== "true",
+        );
+      }
     });
 
     const finishEntry = (e: AnimationEvent) => {
@@ -265,12 +353,26 @@ const entries = sequence?.map((photo) => ({
     dialog.addEventListener("animationend", finishEntry);
     dialog.addEventListener("animationcancel", finishEntry);
 
+    function dismissDetails() {
+      const expanded = body!.querySelector<HTMLButtonElement>(
+        '.lightbox-details-toggle[aria-expanded="true"]',
+      );
+      if (body!.inert || !expanded) return false;
+      toggleDetails(expanded, false);
+      return true;
+    }
+
     dialog.addEventListener("cancel", (e) => {
       e.preventDefault();
-      close();
+      if (!dismissDetails()) close();
     });
     dialog.addEventListener("keydown", (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      // Collapse before Escape reaches the dialog's native close watcher.
+      if (e.key === "Escape" && dismissDetails()) {
+        e.preventDefault();
+        return;
+      }
       if (
         (e.target as Element).closest(
           "input, textarea, select, [contenteditable]",
@@ -283,27 +385,60 @@ const entries = sequence?.map((photo) => ({
       }
     });
 
-    let touch: { x: number; y: number } | null = null;
+    // Only the image stage browses by swipe. Keep vertical scrolling and
+    // browser pinch zoom native, and never turn pinch/pan into navigation.
+    let touch: { id: number; x: number; y: number; version: number } | null =
+      null;
+    const isZoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
+    const syncZoom = () => dialog.toggleAttribute("data-zoomed", isZoomed());
+    syncZoom();
+    window.visualViewport?.addEventListener("resize", syncZoom);
     dialog.addEventListener(
       "touchstart",
       (e) => {
         const t = e.touches[0];
         touch =
           e.touches.length === 1 &&
-          (e.target as Element).closest(".photo-stage, .lightbox-step")
-            ? { x: t.clientX, y: t.clientY }
+          !body.inert &&
+          !isZoomed() &&
+          (e.target as Element).closest(".photo-stage")
+            ? { id: t.identifier, x: t.clientX, y: t.clientY, version }
             : null;
+      },
+      { passive: true },
+    );
+    dialog.addEventListener(
+      "touchmove",
+      (e) => {
+        if (!touch) return;
+        const t = e.touches[0];
+        if (
+          e.touches.length !== 1 ||
+          (Math.abs(t.clientY - touch.y) > 12 &&
+            Math.abs(t.clientY - touch.y) >= Math.abs(t.clientX - touch.x))
+        )
+          touch = null;
       },
       { passive: true },
     );
     dialog.addEventListener(
       "touchend",
       (e) => {
-        if (!touch) return;
-        const t = e.changedTouches[0];
-        const dx = t.clientX - touch.x;
-        const dy = t.clientY - touch.y;
+        const start = touch;
         touch = null;
+        if (
+          !start ||
+          start.version !== version ||
+          e.touches.length ||
+          isZoomed()
+        )
+          return;
+        const t = Array.from(e.changedTouches).find(
+          (t) => t.identifier === start.id,
+        );
+        if (!t) return;
+        const dx = t.clientX - start.x;
+        const dy = t.clientY - start.y;
         if (Math.abs(dx) >= 50 && Math.abs(dx) >= Math.abs(dy) * 1.5)
           step(dx < 0 ? 1 : -1);
       },

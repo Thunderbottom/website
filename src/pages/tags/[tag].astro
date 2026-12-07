@@ -1,0 +1,41 @@
+---
+import PageLayout from "@layouts/PageLayout.astro";
+import Container from "@components/Container.astro";
+import BackToPrev from "@components/BackToPrev.astro";
+import WritingList from "@components/WritingList.astro";
+import { getWriting, writingTopics, type WritingItem } from "@lib/writing";
+
+export async function getStaticPaths() {
+  return writingTopics(await getWriting()).map(({ slug, label, items }) => ({
+    params: { tag: slug },
+    props: { displayTag: label, items },
+  }));
+}
+
+interface Props {
+  displayTag: string;
+  items: WritingItem[];
+}
+
+const { displayTag, items } = Astro.props;
+---
+
+<PageLayout
+  title={`${displayTag} · Topics`}
+  description={`Writing about ${displayTag}`}
+>
+  <Container class="stack stack-md">
+    <BackToPrev href="/tags">All topics</BackToPrev>
+
+    <div class="page-head">
+      <h1 class="title">{displayTag}</h1>
+      <p class="label sub">
+        {`${items.length} ${items.length === 1 ? "piece" : "pieces"}`}
+      </p>
+    </div>
+
+    <div class="log">
+      <WritingList items={items} byYear={false} summaries compact showKind />
+    </div>
+  </Container>
+</PageLayout>

@@ -13,21 +13,18 @@ const VARS: Record<keyof Palette, string> = {
   accentInk: "--accent-ink",
 };
 
-const declarations = (palette: Palette) =>
-  (Object.keys(VARS) as (keyof Palette)[])
-    .map((key) => `${VARS[key]}:${palette[key]};`)
-    .join("");
-
 /**
- * The palette as CSS custom properties, from site.config.ts. The theme is
- * chosen by an inline script (data-theme on <html>), with a
- * prefers-color-scheme fallback for visitors without JS.
+ * The palette as CSS custom properties. `light-dark()` follows the OS; the
+ * switch only pins `color-scheme` through data-theme on <html>.
  */
 export function themeCss(): string {
   const { light, dark } = THEME;
+  const colors = (Object.keys(VARS) as (keyof Palette)[])
+    .map((key) => `${VARS[key]}:light-dark(${light[key]},${dark[key]});`)
+    .join("");
   return [
-    `:root{color-scheme:light;${declarations(light)}}`,
-    `:root[data-theme="dark"]{color-scheme:dark;${declarations(dark)}}`,
-    `@media (prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;${declarations(dark)}}}`,
+    `:root{color-scheme:light dark;${colors}}`,
+    `:root[data-theme="light"]{color-scheme:light}`,
+    `:root[data-theme="dark"]{color-scheme:dark}`,
   ].join("\n");
 }

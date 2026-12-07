@@ -1,10 +1,10 @@
 ---
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
-import BackToTop from "@components/BackToTop.astro";
 import { Font } from "astro:assets";
 import { SITE } from "@lib/config";
 import { themeCss } from "@lib/theme";
+import themeScript from "../scripts/theme.js?raw";
 import { THEME } from "@site";
 import { getWritingCounts, writingFeeds } from "@lib/writing";
 import { generateOgImageUrl, pathnameToRoute } from "@lib/og/utils";
@@ -18,8 +18,8 @@ interface Props {
   jsonLd?: Record<string, unknown>;
   /** Keep the page out of search results. */
   noindex?: boolean;
-  /** Show reading progress on the back-to-top button (long reads). */
-  progress?: boolean;
+  /** Keep just the wordmark next to the desktop article rail. */
+  readingRail?: boolean;
 }
 
 const {
@@ -29,7 +29,7 @@ const {
   ogImage,
   jsonLd,
   noindex = false,
-  progress = false,
+  readingRail = false,
 } = Astro.props;
 
 const pageTitle = title === SITE.NAME ? title : `${title} | ${SITE.NAME}`;
@@ -53,22 +53,15 @@ const feeds = writingFeeds(await getWritingCounts());
       content="width=device-width,initial-scale=1,viewport-fit=cover"
     />
 
-    <meta name="theme-color" content={THEME.light.bg} />
     <meta
       name="theme-color"
       content={THEME.dark.bg}
       media="(prefers-color-scheme: dark)"
     />
+    <meta name="theme-color" content={THEME.light.bg} />
 
     <style is:inline set:html={themeCss()}></style>
-    <!-- The saved theme, before first paint. Without one, CSS follows the OS. -->
-    <script is:inline>
-      try {
-        const theme = localStorage.getItem("theme");
-        if (theme === "light" || theme === "dark")
-          document.documentElement.dataset.theme = theme;
-      } catch {}
-    </script>
+    <script is:inline set:html={themeScript}></script>
 
     <Font cssVariable="--serif" preload />
     <Font cssVariable="--sans" preload={[{ style: "normal" }]} />
@@ -119,18 +112,14 @@ const feeds = writingFeeds(await getWritingCounts());
     )}
   </head>
 
-  <body id="top" tabindex="-1">
+  <body>
     <a href="#main-content" class="skip-link">
       Skip to main content
     </a>
-    <Header />
+    <Header readingRail={readingRail} />
     <main id="main-content" tabindex="-1">
       <slot />
     </main>
     <Footer />
-    <BackToTop progress={progress} />
-    <script>
-      import "../scripts/theme";
-    </script>
   </body>
 </html>

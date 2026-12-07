@@ -25,7 +25,6 @@
     .link,
     .link-underline,
     .prose a,
-    .sidenote a,
     .site-brand,
     .back,
     .toc-link,
@@ -80,24 +79,9 @@
     padding-block: 0.85rem;
   }
 
-  .toc-summary {
-    min-height: 2.75rem;
-  }
-
-  .post-toc-inline {
-    padding: 0 1rem;
-  }
-
-  .post-toc-inline details[open] {
-    padding-bottom: 0.5rem;
-  }
-
   .toc-link {
+    min-block-size: 2.75rem;
     padding-block: 0.6rem;
-  }
-
-  .toc-list li + li {
-    margin-top: 0;
   }
 
   .project-links a {

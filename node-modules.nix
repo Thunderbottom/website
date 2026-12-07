@@ -13,7 +13,12 @@ stdenvNoCC.mkDerivation {
   # Only the manifest and lockfile are inputs to this fixed-output install.
   src = lib.cleanSourceWith {
     inherit src;
-    filter = path: _type: builtins.elem (baseNameOf path) [ "package.json" "bun.lock" ];
+    filter =
+      path: _type:
+      builtins.elem (baseNameOf path) [
+        "package.json"
+        "bun.lock"
+      ];
   };
 
   nativeBuildInputs = [ bun ];

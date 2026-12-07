@@ -1,5 +1,5 @@
 /** A run of text, optionally a link. */
-export interface InlinePart {
+interface InlinePart {
   text: string;
   href?: string;
 }

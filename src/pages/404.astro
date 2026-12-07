@@ -4,7 +4,6 @@ import Container from "@components/Container.astro";
 import WritingList from "@components/WritingList.astro";
 import Link from "@components/Link.astro";
 import Band from "@components/Band.astro";
-import { WRITING_HOME } from "@lib/config";
 import { getWriting } from "@lib/writing";
 
 const recent = (await getWriting()).slice(0, 3);
@@ -29,8 +28,8 @@ const recent = (await getWriting()).slice(0, 3);
       </div>
     </section>
 
-    {WRITING_HOME && recent.length > 0 && (
-      <Band title="Writing" href={WRITING_HOME} link="All writing">
+    {recent.length > 0 && (
+      <Band title="Writing" href="/writing" link="All writing">
         <div class="log">
           <WritingList items={recent} byYear={false} compact showKind />
         </div>

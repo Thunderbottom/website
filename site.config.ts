@@ -1,4 +1,5 @@
-// Configure the site here. Page content and homepage text live in src/content/.
+// Your name, links, and colors. Page content and the homepage text live in
+// src/content/; the site's structure is deliberately not configurable.
 
 export const SITE = {
   /** Shown in the header's tab title, the footer, feeds and share images. */
@@ -13,46 +14,12 @@ export const SITE = {
   DESCRIPTION: "Notes from the intersection of tech and life",
   /** Language of the site's text: <html lang>, feeds. A BCP 47 tag. */
   LANG: "en",
-  /** Number of recent posts and notes on the homepage. Set to 0 to hide Writing. */
-  NUM_POSTS_ON_HOMEPAGE: 3,
-  /** Number of homepage projects. Set to 0 to hide Projects. */
-  NUM_PROJECTS_ON_HOMEPAGE: 4,
-  /** Photo entry IDs (MDX filenames without the extension), in display order. Recent photos fill any gaps. */
+  /** Photo entry IDs (MDX filenames without the extension) for the homepage strip. Recent photos fill any gaps. */
   HOMEPAGE_PHOTOS: [
     "2024-03-18-mount-fuji",
     "2025-05-08-habitat-mountains",
     "2025-05-18-chelsea-therapup",
   ] as string[],
-  /** Number of uncropped photos in the homepage strip, from 0 (hidden) to 3. */
-  NUM_PHOTOS_ON_HOMEPAGE: 3,
-};
-
-/** Each page's heading and the sentence under it (also its search snippet). */
-export const PAGES = {
-  blog: {
-    TITLE: "Blog",
-    DESCRIPTION: "A collection of articles on topics I am passionate about.",
-  },
-  writing: {
-    TITLE: "Writing",
-    DESCRIPTION: "Long-form posts, and shorter notes in between.",
-  },
-  notes: {
-    TITLE: "Notes",
-    DESCRIPTION: "Short thoughts, half-formed ideas and things worth keeping.",
-  },
-  photography: {
-    TITLE: "Photos",
-    DESCRIPTION: "A collection of moments straight off the camera.",
-  },
-  projects: {
-    TITLE: "Projects",
-    DESCRIPTION: "A collection of what I have been working on.",
-  },
-  now: {
-    TITLE: "Now",
-    DESCRIPTION: "What I’m up to right now.",
-  },
 };
 
 /** Links in the footer, in order. Email is built from SITE.EMAIL. */
@@ -82,7 +49,7 @@ export interface Palette {
   ruleStrong: string;
   /** Borders of things you click. Keep at 3:1 or better against `bg`. */
   control: string;
-  /** The one accent: active states, anchors, the reading-progress bar. */
+  /** The one accent: active states and anchors. */
   accent: string;
   /** Text on a filled accent. */
   accentInk: string;
@@ -114,17 +81,4 @@ export const THEME: { light: Palette; dark: Palette } = {
     accent: "#f0864c",
     accentInk: "#15151c",
   },
-};
-
-/**
- * Set a section to false to omit its routes, links, feeds, and share images.
- * When both blog and notes are enabled, /writing combines them. Tags require either one.
- */
-export const FEATURES = {
-  blog: true, // /blog and /rss.xml
-  notes: true, // /notes and /notes/rss.xml
-  photography: true, // /photography, photo pages, and camera/lens filters
-  projects: true,
-  now: true, // /now and the homepage Now section
-  resume: true, // /resume; linked from the footer, not indexed by search engines
 };

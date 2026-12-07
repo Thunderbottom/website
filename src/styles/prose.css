@@ -1,11 +1,10 @@
 /* ==========================================================================
-   PROSE: long-form reading. Grotesque text, Playfair section heads, mono
+   PROSE: long-form reading. Instrument Sans, Playfair section heads, mono
    annotation in the margins.
    ========================================================================== */
 
 .prose {
   overflow-wrap: break-word;
-  counter-reset: sidenote-counter;
   color: var(--ink-2);
 }
 
@@ -15,12 +14,6 @@
 
 .prose p {
   text-wrap: pretty;
-}
-
-/* html already reserves space for the sticky header (scroll-padding-top); this
-   adds a little air above an anchored heading. */
-.prose :is(h2, h3, h4, h5, h6) {
-  scroll-margin-top: 1rem;
 }
 
 .prose h2 {
@@ -109,14 +102,88 @@
 }
 
 .expressive-code .copy {
-  transition: color 150ms ease;
+  transition: color 150ms var(--ease);
 }
 
-@media (max-width: 768px) {
-  .expressive-code .copy button {
-    min-height: 44px;
-    min-width: 44px;
-    padding: 0.25rem 0.5rem;
+/* Expressive Code rounds every corner by at least its border width and ships
+   its own easing. The site is square and has one curve, so both are set here
+   at a specificity that wins whatever order the stylesheets load in. */
+.prose .expressive-code .copy button {
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease);
+}
+
+.prose .expressive-code .frame {
+  --header-border-radius: 0;
+  --tab-border-radius: 0;
+}
+
+.prose .expressive-code :is(pre, .frame, .header, .title, .copy button) {
+  border-radius: 0;
+}
+
+/* Copy belongs in the title bar, not on top of the first lines of code. */
+@media (scripting: enabled) {
+  .prose .expressive-code .frame:has(> .copy) {
+    --copy-size: 2rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
+  }
+
+  .prose .expressive-code .frame:has(> .copy) > .header {
+    grid-area: 1 / 1;
+    min-block-size: calc(var(--copy-size) + 0.5rem);
+    padding-inline-end: calc(var(--copy-size) + 0.75rem);
+  }
+
+  /* Keep the native terminal dots on the left and the caption centered
+     between the dots and Copy, even when it needs to wrap. */
+  .prose .expressive-code .frame.is-terminal:has(> .copy) > .header {
+    padding-inline: calc(var(--copy-size) + 0.75rem);
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+
+  .prose .expressive-code .frame:has(> .copy) > pre {
+    grid-area: 2 / 1;
+  }
+
+  .prose .expressive-code .frame > .copy {
+    z-index: 2;
+    grid-area: 1 / 1;
+    position: relative;
+    inset: auto;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0.25rem;
+    pointer-events: none;
+  }
+
+  .prose .expressive-code .frame:not(.has-title, .is-terminal) > .copy {
+    border: 1px solid var(--rule);
+    border-bottom: 0;
+    background: var(--code-background);
+  }
+
+  .prose .expressive-code .frame > .copy button {
+    align-self: center;
+    inline-size: var(--copy-size);
+    block-size: var(--copy-size);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (pointer: coarse), (max-width: 768px) {
+    .prose .expressive-code .frame:has(> .copy) {
+      --copy-size: 2.75rem;
+    }
+  }
+}
+
+@media print {
+  .prose .expressive-code .frame > .copy {
+    display: none;
   }
 }
 
@@ -129,7 +196,7 @@
   color: var(--accent);
   text-decoration: none;
   opacity: 0;
-  transition: opacity 150ms ease;
+  transition: opacity 150ms var(--ease);
 }
 
 .heading-anchor::before {
@@ -169,105 +236,63 @@
   margin-bottom: 0;
 }
 
-/* Sidenotes: the notebook's margin ---------------------------------------- */
+/* Notes remain separate blocks, in source order. The desktop grid gives them
+   a margin without absolute positioning or a second copy of the note. */
+.sidenote-group {
+  display: grid;
+  gap: 0.75rem;
+  margin-block-start: 0.75rem;
+  border-inline-start: 1px solid var(--rule-strong);
+  padding-inline-start: 0.75rem;
+}
 
 .sidenote {
-  float: right;
-  clear: right;
-  position: relative;
-  width: 30%;
-  margin: 0 -35% 0.5rem 0;
-  padding-left: 0.5rem;
-  border-left: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.5rem;
   color: var(--ink-3);
+}
+
+.sidenote-body > * + * {
+  margin-block-start: 0.5em;
+}
+
+.prose .sidenote-ref,
+.sidenote-number {
+  color: var(--accent);
+}
+
+.sidenote-ref {
+  padding-inline: 0.15em;
+}
+
+.sidenote:target,
+.sidenote-ref:target {
+  outline: 1px solid var(--accent);
+  outline-offset: 3px;
 }
 
 .sidenote a {
   color: inherit;
 }
 
-.sidenote-number::after {
-  content: attr(data-footnote-id);
-  position: relative;
-  top: -0.25em;
-  vertical-align: super;
+.sidenote .data-footnote-backref {
+  display: inline-block;
   color: var(--accent);
 }
 
-.sidenote .sidenote-number::after {
-  content: attr(data-footnote-id) ". ";
-  top: 0;
-  vertical-align: baseline;
-}
-
-.sidenote-toggle {
-  display: none;
-}
-
-/* Margin notes need about 69rem of page (1100px at default text size, more
-   with enlarged text); below that they become
-   tap-to-expand notes inline. */
-@container page (max-width: 68.6875rem) {
-  .sidenote {
-    display: none;
-    float: none;
-    width: 95%;
-    margin: 1rem 0;
-    padding: 0.75rem;
-    border: 1px solid var(--rule);
-    background: var(--bg-sunk);
+@container page (min-width: 75rem) {
+  .post-main .sidenote-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--post-notes);
+    column-gap: var(--post-gap);
+    align-items: start;
+    inline-size: calc(100% + var(--post-gap) + var(--post-notes));
   }
 
-  .sidenote.active,
-  .sidenote-container:has(.sidenote-toggle:checked) .sidenote {
-    display: block;
-  }
-
-  .sidenote-toggle:checked + .sidenote {
-    display: block;
-    float: left;
-    clear: both;
-    width: 95%;
-    margin: 1rem 2.5%;
-  }
-
-  .sidenote-ref {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 0.2em;
-    padding: 0;
-    vertical-align: middle;
-    cursor: pointer;
-  }
-
-  /* Invisible hit-slop so the tiny glyph still has a 44px tap target. */
-  .sidenote-ref::before {
-    content: "";
-    position: absolute;
-    inset: 50% auto auto 50%;
-    width: 44px;
-    height: 44px;
-    transform: translate(-50%, -50%);
-  }
-
-  /* A small square button, like the site's other controls: + opens the note,
-     the minus closes it. */
-  .sidenote-ref::after {
-    content: "+";
-    display: inline-grid;
-    place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
-    border: 1px solid var(--accent);
-    color: var(--accent);
-  }
-
-  .sidenote-container:has(.sidenote-toggle:checked) .sidenote-ref::after {
-    content: "\2212";
-    background: var(--accent);
-    color: var(--accent-ink);
+  .post-main .sidenote-group {
+    margin-block-start: 0.3rem;
   }
 }
 
@@ -280,7 +305,7 @@
   list-style: none;
   color: var(--ink-2);
   cursor: pointer;
-  transition: color 150ms ease;
+  transition: color 150ms var(--ease);
 }
 
 .toc-summary::-webkit-details-marker {
@@ -289,7 +314,7 @@
 
 .toc-chevron {
   flex-shrink: 0;
-  transition: transform 150ms ease;
+  transition: transform 150ms var(--ease);
 }
 
 details[open] .toc-chevron {
@@ -301,29 +326,37 @@ details[open] .toc-chevron {
   margin-top: 0.75rem;
 }
 
-.toc-list li + li {
-  margin-top: 0.65rem;
-}
-
 .toc-link {
-  display: block;
+  display: grid;
+  grid-template-columns: 1.25rem minmax(0, 1fr);
+  gap: 0.625rem;
+  align-items: baseline;
+  min-block-size: 1.875rem;
+  padding-block: 0.25rem;
   color: var(--ink-3);
   overflow-wrap: break-word;
-  transition: color 150ms ease;
+  transition: color 150ms var(--ease);
+}
+
+.toc-link::before {
+  content: "";
+  align-self: start;
+  inline-size: 1rem;
+  margin-block-start: 0.68em;
+  border-block-start: 2px solid currentColor;
+  color: var(--control);
 }
 
 .toc-sub {
   list-style: none;
-  margin-top: 0.5rem;
-  padding-left: 0.75rem;
-  border-left: 1px solid var(--rule);
+  padding-inline-start: 0.5rem;
 }
 
-.toc-sub li + li {
-  margin-top: 0.5rem;
+.toc-link.sub::before {
+  inline-size: 0.5rem;
 }
 
-.toc-link:hover {
+.toc-link:is(:hover, :focus-visible) {
   color: var(--ink);
 }
 
@@ -331,29 +364,109 @@ details[open] .toc-chevron {
   color: var(--accent);
 }
 
-/* Post layout -------------------------------------------------------------
+.toc-link.toc-active::before {
+  inline-size: 1.25rem;
+  color: inherit;
+}
 
-   The article is a .wrap: the table of contents rides down the margin, the
-   text fills the text column, and sidenotes float out into the side column. */
+.toc-link.sub.toc-active::before {
+  inline-size: 0.75rem;
+}
 
+/* Post layout: a slightly wider measure, with room for two independent rails. */
+.post-layout {
+  --post-text: 42rem;
+  --post-outline: 12rem;
+  --post-notes: 13rem;
+  --post-gap: 2rem;
+  max-width: calc(var(--post-text) + 2 * var(--pad));
+  grid-template-columns: [main-start] minmax(0, 1fr) [main-end];
+}
+
+.reading-brand,
 .post-toc-side {
   display: none;
 }
 
-.post-toc-inline {
-  padding: 0.25rem 1rem;
-  border: 1px solid var(--rule-strong);
+.post-kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 1rem;
 }
 
-.post-toc-inline .toc-summary {
+.post-toc-inline > details {
+  border-block: 1px solid var(--rule);
+}
+
+.toc-subsections {
+  margin-block-start: 0.5rem;
+  border-block-start: 1px solid var(--rule);
+}
+
+.toc-subsections > summary {
+  min-block-size: 2.75rem;
+  padding-block: 0.625rem;
+  cursor: pointer;
+  color: var(--ink-2);
+}
+
+.toc-subsection-groups {
+  list-style: none;
+}
+
+.toc-subsection-groups > li > p {
+  margin-block-start: 0.5rem;
+}
+
+.toc-summary {
   min-height: 2.75rem;
 }
 
-.post-toc-inline details[open] {
-  padding-bottom: 1rem;
+.post-toc-inline .toc-link {
+  min-block-size: 2.75rem;
 }
 
-@container page (min-width: 72rem) {
+.post-toc-inline > details[open] {
+  padding-bottom: 0.875rem;
+}
+
+@container page (min-width: 75rem) {
+  .post-layout {
+    max-width: calc(71rem + 2 * var(--pad));
+    grid-template-columns:
+      [margin-start] var(--post-outline) [margin-end] var(--post-gap)
+      [main-start] minmax(0, var(--post-text)) [main-end] var(--post-gap)
+      [side-start] var(--post-notes) [side-end];
+  }
+
+  /* Zero-height sibling of the header: only the wordmark sticks. The rest
+     of the header still owns its space and scrolls away normally. */
+  .reading-brand {
+    display: block;
+    position: sticky;
+    top: 0;
+    height: 0;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  .reading-brand .site-brand {
+    grid-column: margin;
+    justify-self: start;
+    margin-block-start: max(0.5rem, env(safe-area-inset-top));
+    pointer-events: auto;
+  }
+
+  .site-header--reading .site-brand {
+    display: none;
+  }
+
+  .site-header--reading .row {
+    justify-content: flex-end;
+  }
+
   .post-toc-side {
     display: block;
     grid-column: margin;
@@ -364,35 +477,90 @@ details[open] .toc-chevron {
     grid-row: 1;
   }
 
-  .post-toc-inline {
+  .post-toc-inline,
+  .post-crumb {
     display: none;
   }
 
   .post-toc-sticky {
+    --rail-top: max(3.75rem, calc(env(safe-area-inset-top) + 3.25rem));
     position: sticky;
-    top: calc(var(--header-height, 4rem) + 2rem);
-    max-height: calc(
-      100dvh - var(--header-height, 4rem) - 4rem -
-        var(--utility-bottom-reserve, 0px)
-    );
-    overflow-y: auto;
-    scrollbar-width: none;
-    /* Leave room for the back link that opens the column beside it. */
-    margin-top: 4.5rem;
+    top: var(--rail-top);
+  }
+
+  .post-toc-side nav {
+    /* The blog return and disclosure each occupy one 44px row. */
+    max-height: max(2rem, calc(100dvh - var(--rail-top) - 6.25rem));
+    overflow: auto;
+    scrollbar-width: thin;
+    padding-inline: 3px;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (forced-colors: none) and (prefers-contrast: no-preference) and (scripting: enabled) {
+    .post-toc-side .toc-list {
+      margin-top: 0.125rem;
+      padding-block-end: 4rem; /* space for a wrapped label on the last dash */
+    }
+
+    .post-toc-side .toc-link {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-block-size: 0.9375rem;
+      padding: 0;
+    }
+
+    .post-toc-side .toc-link::before {
+      align-self: center;
+      margin: 0;
+    }
+
+    .post-toc-side .toc-sub {
+      padding: 0;
+    }
+
+    .post-toc-side .toc-link span {
+      position: absolute;
+      z-index: 1;
+      inset: -0.15rem 0 auto 1.875rem;
+      background: var(--bg);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .post-toc-side .toc-link:is(:hover, :focus-visible) span,
+    .post-toc-side
+      nav:not(:has(.toc-link:is(:hover, :focus-visible)))
+      .toc-active
+      span {
+      opacity: 1;
+    }
+
+    .post-toc-side
+      nav:has(.toc-link:focus-visible)
+      .toc-link:hover:not(:focus-visible)
+      span {
+      opacity: 0;
+    }
+
+    .post-toc-side .toc-link:is(:hover, :focus-visible)::before {
+      color: inherit;
+    }
+
+    .post-toc-side .toc-link:focus-visible {
+      outline-offset: 0;
+    }
+  }
+}
+
+@media (forced-colors: active), (prefers-contrast: more) {
+  .toc-link[aria-current] span {
+    text-decoration: underline;
   }
 }
 
 .post-main > * + * {
   margin-top: 2.5rem;
-}
-
-.post-main > .back + * {
-  margin-top: 2rem;
-}
-
-.post-reply {
-  margin-top: 2rem;
-  color: var(--ink-2);
 }
 
 .post-main > .post-nav {
@@ -415,18 +583,29 @@ details[open] .toc-chevron {
 }
 
 @container page (width < 48rem) {
-  .post-main > * + *,
-  .post-main > .back + * {
+  .post-main > * + * {
     margin-top: 1.5rem;
   }
 
-  .post-head .title,
+  .post-head .title {
+    margin-top: 0.5rem;
+  }
+
   .post-desc {
-    margin-top: 1rem;
+    margin-top: 0.875rem;
   }
 
   .post-head {
-    padding-bottom: 1.5rem;
+    padding-bottom: 1rem;
+  }
+
+  .post-head:has(~ .post-toc-inline) {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  main:has(> .post-layout) {
+    padding-block-start: 0.75rem;
   }
 }
 
@@ -438,10 +617,6 @@ details[open] .toc-chevron {
 .post-cover figcaption {
   margin-top: 0.5rem;
   color: var(--ink-3);
-}
-
-.post-main > .post-tags-end {
-  margin-top: 3.5rem;
 }
 
 .post-nav {
@@ -481,11 +656,6 @@ details[open] .toc-chevron {
 
 .note-row .log-title + .note-body {
   margin-top: 0.5rem;
-}
-
-.note-row .log-tags {
-  display: flex;
-  margin-top: 0.6rem;
 }
 
 a.log-date:is(:hover, :focus-visible) {
@@ -548,11 +718,11 @@ a.log-date:is(:hover, :focus-visible) {
 
 .now-list {
   list-style: none;
+  padding-block: 0.75rem;
 }
 
 .now-list li {
-  padding-block: 1rem;
-  border-bottom: 1px solid var(--rule);
+  padding-block: 0.375rem;
   color: var(--ink);
 }
 

@@ -4,7 +4,7 @@ description: "A quick look at how Nix REPL helps trace the source of unexpected 
 date: "2025-06-04T19:23:54+05:30"
 
 slug: "hunting-down-mysterious-nixos-configuration"
-tags: "nix,linux"
+tags: "Nix,Linux"
 ---
 
 Recently, while going through my routine system cleanup and "optimization", I discovered my laptop was attempting to initialize a serial console on every boot. This was some feature I'd never configured and definitely didn't need on a machine that spends its time rendering games, not serving headless in a datacenter!
@@ -36,7 +36,7 @@ With most distros, you might hack a workaround and move on, never really knowing
 
 How, you ask? The NixOS module system maintains provenance about every configuration option. You don't have to guess where settings come from. Instead, you can interrogate the system directly and get definitive answers about what each input contributes to your final system state.
 
-This is where `nix repl`<Sidenote id="1">[nix.dev](https://nix.dev/manual/nix/2.18/command-ref/new-cli/nix3-repl) - `nix repl`</Sidenote>comes handy. This interactive environment creates a live evaluation space where you can explore your fully evaluated NixOS configuration. And no, that's not just the raw source code, but the actual evaluated result of all your modules, imports, and dependencies. It's like having X-ray vision into your system's configuration decisions. Let's fire it up and see what we can find:
+This is where `nix repl`[^1] comes in handy. This interactive environment creates a live evaluation space where you can explore your fully evaluated NixOS configuration. And no, that's not just the raw source code, but the actual evaluated result of all your modules, imports, and dependencies. It's like having X-ray vision into your system's configuration decisions. Let's fire it up and see what we can find:
 
 ```nix
 $ nix repl
@@ -59,7 +59,7 @@ flake.outputs.nixosConfigurations.zippyrus.config.boot.kernelParams
 
 Sure enough, there were my mystery parameters, sitting right alongside the legitimate ones I'd explicitly configured. But even then, where did these `kernelParams` come from?
 
-Turns out, every evaluated NixOS option maintains provenance about its source, accessible through `definitionsWithLocations`<Sidenote id="2">[NixOS/nixpkgs](https://github.com/NixOS/nixpkgs/blob/master/lib/modules.nix#L1088) - GitHub</Sidenote>. This is exactly what we need here!
+Turns out, every evaluated NixOS option maintains provenance about its source, accessible through `definitionsWithLocations`[^2]. This is exactly what we need here!
 
 ```nix
 # Time to trace the source
@@ -73,7 +73,7 @@ builtins.elemAt defs 0
 }
 ```
 
-Voilà! I had my answer. Well, _somewhat_. It was coming from `srvos`<Sidenote id="3">[nix-community/srvos](https://github.com/nix-community/srvos) - GitHub</Sidenote>, a fantastic flake profile intended for servers, though the module does not belong here.
+Voilà! I had my answer. Well, _somewhat_. It was coming from `srvos`[^3], a fantastic flake profile intended for servers, though the module does not belong here.
 
 Now, the nix store path itself doesn't immediately scream "this is from srvos," but the path structure `nixos/common/serial.nix` suggests this isn't from nixpkgs core or hardware-specific modules. Yes, an alternative, easier way to figure out would have been to check the contents of that specific directory in the nix store.
 
@@ -100,3 +100,9 @@ systems.modules.nixos = with inputs; [
 This eliminated the `journalctl` errors on my system. _Phew!_
 
 This debugging experience highlights something powerful about Nix. Rather than leave you guessing through layers of shell scripts and dusty forum posts, you get a direct answer to “where did this come from, and why?”. Next time you see weird config, don’t just grep blindly; fire up `nix repl` and let your system tell you its secrets.
+
+[^1]: [nix.dev](https://nix.dev/manual/nix/2.18/command-ref/new-cli/nix3-repl) - `nix repl`
+
+[^2]: [NixOS/nixpkgs](https://github.com/NixOS/nixpkgs/blob/master/lib/modules.nix#L1088) - GitHub
+
+[^3]: [nix-community/srvos](https://github.com/nix-community/srvos) - GitHub

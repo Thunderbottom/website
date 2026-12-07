@@ -4,7 +4,7 @@ import { satteri, satteriHeadingIdsPlugin } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import astroExpressiveCode from "astro-expressive-code";
 import compressor from "astro-compressor";
-import features from "./src/integrations/features.ts";
+import { sidenotes } from "./src/integrations/sidenotes.mjs";
 import { SITE } from "./site.config.ts";
 
 // Fonts are self-hosted files in src/assets/fonts. Astro hashes them for
@@ -26,31 +26,31 @@ const FONTS = [
     ],
   },
   {
-    name: "Schibsted Grotesk",
+    name: "Instrument Sans",
     cssVariable: "--sans",
     fallbacks: ["ui-sans-serif", "system-ui", "sans-serif"],
     variants: [
       {
-        src: ["./src/assets/fonts/schibsted-grotesk/schibsted-grotesk.woff2"],
-        weight: "400 600",
+        src: ["./src/assets/fonts/instrument-sans/instrument-sans.woff2"],
+        weight: "400 700",
         style: "normal",
       },
       {
         src: [
-          "./src/assets/fonts/schibsted-grotesk/schibsted-grotesk-italic.woff2",
+          "./src/assets/fonts/instrument-sans/instrument-sans-italic.woff2",
         ],
-        weight: 400,
+        weight: "400 700",
         style: "italic",
       },
     ],
   },
   {
-    name: "Commit Mono",
+    name: "IBM Plex Mono",
     cssVariable: "--mono",
     fallbacks: ["ui-monospace", "SF Mono", "Menlo", "monospace"],
     variants: [
       {
-        src: ["./src/assets/fonts/commit-mono/commit-mono-latin.woff2"],
+        src: ["./src/assets/fonts/ibm-plex-mono/ibm-plex-mono.woff2"],
         weight: 400,
         style: "normal",
       },
@@ -69,6 +69,7 @@ export default defineConfig({
   markdown: {
     processor: satteri({
       hastPlugins: [
+        sidenotes,
         satteriHeadingIdsPlugin,
         {
           name: "section-permalinks",
@@ -103,7 +104,6 @@ export default defineConfig({
   },
 
   integrations: [
-    features(),
     astroExpressiveCode({
       defaultProps: {
         showLineNumbers: false,

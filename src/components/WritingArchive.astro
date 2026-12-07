@@ -1,0 +1,47 @@
+---
+// The three writing archives (all, blog, notes) differ only in which items
+// they list and which feed they advertise.
+import PageLayout from "@layouts/PageLayout.astro";
+import Container from "@components/Container.astro";
+import WritingArchiveHeader from "@components/WritingArchiveHeader.astro";
+import WritingList from "@components/WritingList.astro";
+import WritingTabs from "@components/WritingTabs.astro";
+import type { PageConfig } from "@lib/config";
+import { getWriting, hasWritingTopics, writingFeeds } from "@lib/writing";
+
+interface Props extends PageConfig {
+  current: "all" | "blog" | "notes";
+  empty: string;
+}
+
+const { current, empty, TITLE, DESCRIPTION } = Astro.props;
+const all = await getWriting();
+const counts = {
+  all: all.length,
+  blog: all.filter((item) => item.kind === "post").length,
+  notes: all.filter((item) => item.kind === "note").length,
+};
+const kind = { all: undefined, blog: "post", notes: "note" }[current];
+const items = kind ? all.filter((item) => item.kind === kind) : all;
+const feeds = writingFeeds({
+  ...counts,
+  blog: current === "notes" ? 0 : counts.blog,
+  notes: current === "blog" ? 0 : counts.notes,
+});
+---
+
+<PageLayout title={TITLE} description={DESCRIPTION}>
+  <Container class="stack">
+    <div class="stack stack-md">
+      <WritingArchiveHeader
+        title={TITLE}
+        description={DESCRIPTION}
+        hasTopics={hasWritingTopics(all.map((item) => item.entry))}
+        {feeds}
+      />
+      <WritingTabs {current} {counts} />
+    </div>
+
+    <WritingList {items} showKind={current === "all"} {empty} />
+  </Container>
+</PageLayout>

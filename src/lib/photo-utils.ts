@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { getImage } from "astro:assets";
 import { getCollection } from "astro:content";
 import type { GetImageResult, ImageMetadata } from "astro";
@@ -9,6 +10,7 @@ import {
   formatDate,
   getPhotoGroup,
   type PhotoGroup,
+  HOME,
 } from "@lib/config";
 import { sortByDateDesc } from "@lib/utils";
 
@@ -34,12 +36,12 @@ for (const [path, module] of Object.entries(photoImages)) {
   imagesByName.set(name, { path, image: module.default });
 }
 
-export interface ImageSet {
+interface ImageSet {
   thumbnailImage: GetImageResult;
   fullImage: GetImageResult;
 }
 
-export interface ExifData {
+interface ExifData {
   camera?: string;
   lens?: string;
   focalLength?: string;
@@ -58,7 +60,7 @@ export interface Facet {
 export type FacetKind = "camera" | "lens";
 
 /** One labelled line of the photo's details; `href` makes it a filter link. */
-export interface ExifRow {
+interface ExifRow {
   label: string;
   value: string;
   href?: string;
@@ -78,6 +80,8 @@ export interface ProcessedPhoto {
   images: ImageSet;
   /** The original file, relative to the project root (for share images). */
   source: string;
+  /** The photograph's average colour: what its box shows while it loads. */
+  placeholder: string;
   camera?: Facet;
   lens?: Facet;
   exifRows: ExifRow[];
@@ -237,6 +241,17 @@ function buildExifRows(
   return rows.filter((r): r is ExifRow => Boolean(r));
 }
 
+/** The average colour of an image, as a hex string. */
+async function averageColor(source: string): Promise<string> {
+  const { data } = await sharp(source)
+    .rotate()
+    .resize(1, 1, { fit: "cover" })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+  return `#${[...data.subarray(0, 3)].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+}
+
 async function processPhoto(
   photo: CollectionEntry<"photography">,
 ): Promise<ProcessedPhoto | null> {
@@ -251,7 +266,10 @@ async function processPhoto(
 
   const images = await generatePhotoImages(found.image);
   const source = `.${found.path}`;
-  const exif = await extractExifData(source);
+  const [exif, placeholder] = await Promise.all([
+    extractExifData(source),
+    averageColor(source),
+  ]);
   const camera = facetOf(exif.camera);
   const lens = facetOf(exif.lens);
 
@@ -261,6 +279,7 @@ async function processPhoto(
     body: photo.body || "",
     images,
     source,
+    placeholder,
     camera,
     lens,
     exifRows: buildExifRows(exif, camera, lens),
@@ -292,11 +311,10 @@ export function getAllPhotos(): Promise<ProcessedPhoto[]> {
 /**
  * The photos shown on the homepage and in its share image: those named in
  * SITE.HOMEPAGE_PHOTOS (missing or deleted choices are skipped, which keeps
- * the template safe to clone), then recent ones, up to NUM_PHOTOS_ON_HOMEPAGE.
+ * the template safe to clone), then recent ones.
  */
 export async function getHomepagePhotos(): Promise<ProcessedPhoto[]> {
-  const count = Math.min(3, Math.max(0, SITE.NUM_PHOTOS_ON_HOMEPAGE));
-  if (count === 0) return [];
+  const count = HOME.PHOTOS;
   const all = await getAllPhotos();
   const chosen = SITE.HOMEPAGE_PHOTOS.flatMap((id) => {
     const photo = all.find((photo) => photo.id === id);
@@ -365,7 +383,7 @@ export function generateImageStructuredData(
   };
 }
 
-export const formatAppleLensText = (
+const formatAppleLensText = (
   model: string,
   includeDeviceName?: boolean,
 ): string => {

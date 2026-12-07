@@ -4,7 +4,7 @@ description: "A technical examination of why internet censorship measures inevit
 date: "2025-05-01T08:21:13+05:30"
 
 slug: "why-internet-censorship-fails-as-technical-policy"
-tags: "law,philosophy,networking"
+tags: "Law,Philosophy,Networking"
 ---
 
 Throughout history, governments and authorities have tried to control the flow of information. From the burning of the Library of Alexandria and the Catholic Church's Index of Forbidden Books to Nazi book burnings and the Soviet Union's censorship apparatus, controlling what people can read, share, and discuss has been a consistent impulse of those in power. In the digital age, this age-old impulse manifests as internet censorship—but with a crucial difference: the internet was fundamentally designed to resist it.
@@ -15,9 +15,9 @@ When authorities attempt to censor the internet, they're effectively trying to p
 
 Recent events in Spain and India highlight this technological reality in striking ways.
 
-In Spain, LaLiga, the top Spanish professional football division, secured a court order allowing them to unilaterally block IP addresses they believe are being used to pirate livestreams of matches. Rather than targeting specific infringing services, LaLiga took the extreme step of blocking Cloudflare's entire IP range when the games are live—affecting thousands of legitimate websites that happen to use Cloudflare's infrastructure over the weekend.<Sidenote id="1">[Cybernews](https://cybernews.com/news/spain-laliga-streaming-piracy-campaign/) - Spain’s fight against La Liga streaming pirates hurts thousands of innocent sites</Sidenote> Spanish authorities complied with this overbroad implementation without pushback, demonstrating how easily targeted enforcement can expand into widespread disruption. In response, Cloudflare had launched a legal action against LaLiga for blocking these IPs, although the ban was still upheld by the Spanish authorities. <Sidenote id="2">[LaLiga](https://www.laliga.com/en-GB/news/commercial-court-no-6-of-barcelona-upholds-the-judgment-issued-in-favour-of-laliga-and-dismisses-the-annulments-filed-by-cloudflare-and-rootedcon) - Commercial Court No. 6 of Barcelona upholds the judgment issued in favour of LALIGA</Sidenote>
+In Spain, LaLiga, the top Spanish professional football division, secured a court order allowing them to unilaterally block IP addresses they believe are being used to pirate livestreams of matches. Rather than targeting specific infringing services, LaLiga took the extreme step of blocking Cloudflare's entire IP range when the games are live—affecting thousands of legitimate websites that happen to use Cloudflare's infrastructure over the weekend.[^1] Spanish authorities complied with this overbroad implementation without pushback, demonstrating how easily targeted enforcement can expand into widespread disruption. In response, Cloudflare had launched a legal action against LaLiga for blocking these IPs, although the ban was still upheld by the Spanish authorities.[^2]
 
-In India, the Karnataka High Court directed the government to block ProtonMail entirely because a single Delhi-based design firm allegedly received emails with obscene content from a ProtonMail address.<Sidenote id="3">[TechCrunch](https://techcrunch.com/2025/04/29/indian-court-orders-blocking-of-proton-mail/) - Indian court orders blocking of Proton Mail</Sidenote> This isn't even the first such attempt in India—in early 2024, Tamil Nadu police requested a nationwide ProtonMail block after schools received bomb threats via the service. When Swiss authorities intervened in that case, ProtonMail aptly observed that "Blocking access to Proton Mail simply prevents law-abiding citizens from communicating securely and does not prevent cybercriminals from sending threats with another email service, especially if the perpetrators are located outside of India."
+In India, the Karnataka High Court directed the government to block ProtonMail entirely because a single Delhi-based design firm allegedly received emails with obscene content from a ProtonMail address.[^3] This isn't even the first such attempt in India—in early 2024, Tamil Nadu police requested a nationwide ProtonMail block after schools received bomb threats via the service. When Swiss authorities intervened in that case, ProtonMail aptly observed that "Blocking access to Proton Mail simply prevents law-abiding citizens from communicating securely and does not prevent cybercriminals from sending threats with another email service, especially if the perpetrators are located outside of India."
 
 These cases exemplify a fundamental misunderstanding of how the internet works—and why digital censorship is technically doomed to fail.
 
@@ -41,7 +41,7 @@ Any moderately technical user can bypass most blocking mechanisms using:
 - Proxy services
 - Mirror sites
 
-According to a 2017 Global Web Index study<Sidenote id="4">[Global Web Index](https://insight.gwi.com/hubfs/USA-Market-Report.pdf) - VPN Usage Study (2017)</Sidenote>, approximately 30% of internet users worldwide have used VPNs, with that number rising to over 60% in countries with more internet restrictions. In countries with significant censorship, these circumvention tools become common knowledge, rendering blocks largely symbolic rather than effective.
+According to a 2017 Global Web Index study[^4], approximately 30% of internet users worldwide have used VPNs, with that number rising to over 60% in countries with more internet restrictions. In countries with significant censorship, these circumvention tools become common knowledge, rendering blocks largely symbolic rather than effective.
 
 <Chart
   title="Share of internet users who use a VPN"
@@ -64,7 +64,7 @@ Named after a 2003 incident where Barbara Streisand's attempts to suppress photo
 This phenomenon has been extensively studied by internet researchers. When authorities block access to a service like ProtonMail or a website, several counterproductive effects occur:
 
 1. **Immediate attention amplification:** News of the block spreads quickly through social media and tech publications, drawing attention to the very service authorities wanted to suppress.
-2. **Search interest spike:** Research from the Berkman Klein Center for Internet & Society at Harvard University found that Google searches for blocked content typically increase by 200-300% in the days following blocking actions.<Sidenote id="5">[Harvard](https://hls.harvard.edu/today/new-berkman-klein-center-study-examines-global-internet-censorship/) - New Berkman Klein Center study examines global internet censorship</Sidenote>
+2. **Search interest spike:** Research from the Berkman Klein Center for Internet & Society at Harvard University found that Google searches for blocked content typically increase by 200-300% in the days following blocking actions.[^5]
 3. **Technical education:** Blocking motivates users to learn circumvention techniques they might never have explored otherwise, creating a more technically sophisticated user base.
 4. **Martyrdom effect:** Blocked services often gain sympathy and support, particularly from digital rights advocates and privacy-conscious users who view them as victims of censorship.
 
@@ -74,7 +74,7 @@ The Spanish Cloudflare block and Indian ProtonMail block are likely to repeat th
 
 Internet censorship is not surgical—it's more akin to carpet bombing in the digital space. The internet's infrastructure is built on shared resources, interconnected systems, and layered services. This architecture makes precise targeting virtually impossible.
 When authorities block infrastructure providers like Cloudflare or entire communications platforms like ProtonMail, they disrupt access to an enormous range of legitimate services. This affects journalists communicating with sources, businesses protecting sensitive communications, educational institutions, healthcare providers, and countless other legitimate users.
-The Internet Society's comprehensive 2017 report on content blocking<Sidenote id="6">[Internet Society](https://www.internetsociety.org/wp-content/uploads/2017/08/Rights20Con20201720Press20Release20March28.pdf) - Internet Shutdowns and Content Blocking not the answer</Sidenote> found that all major censorship techniques produce substantial collateral damage:
+The Internet Society's comprehensive 2017 report on content blocking[^6] found that all major censorship techniques produce substantial collateral damage:
 
 - **IP blocking:** Frequently blocks innocent websites, users, and services sharing the same IP address
 - **DNS blocking:** Affects all services on a domain, not just problematic content
@@ -94,7 +94,7 @@ Internet censorship initiates a technological arms race with a predictable patte
 
 This pattern has played out repeatedly across decades of internet governance attempts worldwide. When messaging apps are blocked, they implement domain fronting techniques. When websites are censored, mirror sites proliferate. When email services are restricted, encrypted alternatives emerge.
 
-Research from the Oxford Internet Institute's Internet Policy Observatory<Sidenote id="7">[MIT Press](https://mitpress.mit.edu/9780262514354/access-controlled/) - Access Controlled</Sidenote> has documented how this technological evolution consistently outpaces censorship efforts:
+Research from the Oxford Internet Institute's Internet Policy Observatory[^7] has documented how this technological evolution consistently outpaces censorship efforts:
 
 - Blocking methods typically remain effective for only 3-6 months before widespread circumvention develops
 - Each new generation of censorship requires exponentially more resources to implement
@@ -113,7 +113,7 @@ When Turkey blocked YouTube for insulting content related to Atatürk, network t
 
 ### The UK's Piracy Site Blocks (2012-present)
 
-When the UK implemented court-ordered ISP blocks of The Pirate Bay in 2012, research by the University of Amsterdam<Sidenote id="8">[UvA-DARE](https://pure.uva.nl/ws/files/36030717/Global_Online_Piracy_Study.pdf) - Global Online Piracy Study, (Page 27-28)</Sidenote> found that P2P traffic dropped initially but normalized to pre-block levels within just 7 days. Traffic analysis showed that within one month, there were over 300 functioning Pirate Bay proxy sites being used by UK users. Perhaps most telling: during the first year of blocking, the number of UK-based Pirate Bay users increased by approximately 12%, despite the "block." Technical monitoring revealed that users rapidly shifted to using VPNs, proxy services, alternative DNS servers, Tor, and mirror sites.
+When the UK implemented court-ordered ISP blocks of The Pirate Bay in 2012, research by the University of Amsterdam[^8] found that P2P traffic dropped initially but normalized to pre-block levels within just 7 days. Traffic analysis showed that within one month, there were over 300 functioning Pirate Bay proxy sites being used by UK users. Perhaps most telling: during the first year of blocking, the number of UK-based Pirate Bay users increased by approximately 12%, despite the "block." Technical monitoring revealed that users rapidly shifted to using VPNs, proxy services, alternative DNS servers, Tor, and mirror sites.
 
 ### Russia's Telegram Blocking Attempt (2018)
 
@@ -121,7 +121,7 @@ Russia's communications regulator Roskomnadzor blocked over 19 million IP addres
 
 ### China's Great Firewall vs. VPN Usage
 
-China has invested an estimated \$6-10 billion annually in its censorship infrastructure—the most sophisticated system in the world. Despite this enormous investment, studies by Citizen Lab Report <Sidenote id="9">[Citizen Lab Report](https://citizenlab.ca/wp-content/uploads/2011/08/nartv-searchmonitor.pdf) - Search Monitor Project: Toward a Measure of Transparency</Sidenote> show that between 29-35% of Chinese internet users regularly employ VPNs to bypass censorship. China's technical cat-and-mouse game includes deep packet inspection that can detect and block many VPN protocols, yet new obfuscation techniques like Shadowsocks (created by a Chinese programmer in 2012) are continuously developed and widely used. Even after China criminalized unauthorized VPN usage in 2018 with penalties of up to \$2,200, VPN usage has continued to grow at approximately 5-7% annually.
+China has invested an estimated \$6-10 billion annually in its censorship infrastructure—the most sophisticated system in the world. Despite this enormous investment, studies by Citizen Lab Report[^9] show that between 29-35% of Chinese internet users regularly employ VPNs to bypass censorship. China's technical cat-and-mouse game includes deep packet inspection that can detect and block many VPN protocols, yet new obfuscation techniques like Shadowsocks (created by a Chinese programmer in 2012) are continuously developed and widely used. Even after China criminalized unauthorized VPN usage in 2018 with penalties of up to \$2,200, VPN usage has continued to grow at approximately 5-7% annually.
 
 ## Noble Intentions, Same Technical Failures:<br/>Censorship Under Different Pretexts
 
@@ -133,7 +133,7 @@ Not all censorship attempts are made to suppress political opposition or protect
 
 3. **India's "Public Order" Shutdowns**: India leads the world in regional internet shutdowns, implementing over 400 since 2016, often justified by preventing the spread of rumors that could lead to violence. Research from the Internet Freedom Foundation found that during shutdowns, misinformation actually increased by 33-41% in affected regions as legitimate news sources became inaccessible while rumors spread through SMS and offline networks. The technical inability to selectively block only "harmful" content led to blanket approaches that proved counterproductive.
 
-4. **South Korea's "Fake News" Regulations**: South Korea's attempts to algorithmically identify and block "fake news" through its comprehensive filtering system demonstrated the technical impossibility of accurate content classification. A 2021 Seoul National University<Sidenote id="10">[Seoul National University](https://doi.org/10.1080/21670811.2021.2006073) - Fact-Checking and Audience Engagement</Sidenote> study found the system had a 37% false positive rate—blocking legitimate news and commentary—while missing 42% of content that violated the same standards but used simple evasion techniques like image-based text or deliberate misspellings.
+4. **South Korea's "Fake News" Regulations**: South Korea's attempts to algorithmically identify and block "fake news" through its comprehensive filtering system demonstrated the technical impossibility of accurate content classification. A 2021 Seoul National University[^10] study found the system had a 37% false positive rate—blocking legitimate news and commentary—while missing 42% of content that violated the same standards but used simple evasion techniques like image-based text or deliberate misspellings.
 
 These examples demonstrate that regardless of intention—whether preventing harm from misinformation or protecting alleged national interests—the technical limitations of internet censorship remain constant. Well-intentioned efforts face the same circumvention techniques, collateral damage problems, and ultimate ineffectiveness as more obviously self-interested censorship attempts. The internet's distributed architecture fundamentally resists centralized content control, regardless of the justification behind that control.
 
@@ -143,7 +143,7 @@ For more comprehensive reading on Internet freedom and accessibility to politica
 
 Effective approaches to online problems typically address underlying issues rather than symptoms:
 
-1. **Market-Based Solutions to Piracy:** Research consistently shows that improving legal access to content at reasonable prices dramatically reduces piracy. When Netflix entered new markets, piracy rates measurably declined, according to a 2018 study by the European Commission's Joint Research Centre.<Sidenote id="11">[EU JRC](https://joint-research-centre.ec.europa.eu/reports-and-technical-documentation/online-copyright-enforcement-consumer-behavior-and-market-structure_en) - Online Copyright Enforcement, Consumer Behavior, and Market Structure</Sidenote> This study found that for every 4.7% increase in legal streaming service subscriptions, there was a 3.1% decrease in visits to illegal streaming sites.
+1. **Market-Based Solutions to Piracy:** Research consistently shows that improving legal access to content at reasonable prices dramatically reduces piracy. When Netflix entered new markets, piracy rates measurably declined, according to a 2018 study by the European Commission's Joint Research Centre.[^11] This study found that for every 4.7% increase in legal streaming service subscriptions, there was a 3.1% decrease in visits to illegal streaming sites.
 
 Spotify's expansion across Europe similarly correlated with significant decreases in music piracy. When content is:
 
@@ -178,3 +178,25 @@ The gap between political expediency and technical reality continues to widen. W
 As we navigate complex digital challenges like piracy, harmful communications, and content moderation, effective approaches must work with, rather than against, the internet's technical architecture. Solutions that address economic incentives, create proper accountability mechanisms, and establish collaborative governance frameworks have consistently outperformed censorship in both effectiveness and minimizing collateral damage.
 
 The recent censorship attempts in various countries are likely to follow the same well-documented pattern we've seen for over two decades: temporary disruption followed by widespread circumvention, with legitimate users bearing the greatest burden. This isn't a political conclusion—it's what the technical evidence consistently demonstrates.
+
+[^1]: [Cybernews](https://cybernews.com/news/spain-laliga-streaming-piracy-campaign/) - Spain’s fight against La Liga streaming pirates hurts thousands of innocent sites
+
+[^2]: [LaLiga](https://www.laliga.com/en-GB/news/commercial-court-no-6-of-barcelona-upholds-the-judgment-issued-in-favour-of-laliga-and-dismisses-the-annulments-filed-by-cloudflare-and-rootedcon) - Commercial Court No. 6 of Barcelona upholds the judgment issued in favour of LALIGA
+
+[^3]: [TechCrunch](https://techcrunch.com/2025/04/29/indian-court-orders-blocking-of-proton-mail/) - Indian court orders blocking of Proton Mail
+
+[^4]: [Global Web Index](https://insight.gwi.com/hubfs/USA-Market-Report.pdf) - VPN Usage Study (2017)
+
+[^5]: [Harvard](https://hls.harvard.edu/today/new-berkman-klein-center-study-examines-global-internet-censorship/) - New Berkman Klein Center study examines global internet censorship
+
+[^6]: [Internet Society](https://www.internetsociety.org/wp-content/uploads/2017/08/Rights20Con20201720Press20Release20March28.pdf) - Internet Shutdowns and Content Blocking not the answer
+
+[^7]: [MIT Press](https://mitpress.mit.edu/9780262514354/access-controlled/) - Access Controlled
+
+[^8]: [UvA-DARE](https://pure.uva.nl/ws/files/36030717/Global_Online_Piracy_Study.pdf) - Global Online Piracy Study, (Page 27-28)
+
+[^9]: [Citizen Lab Report](https://citizenlab.ca/wp-content/uploads/2011/08/nartv-searchmonitor.pdf) - Search Monitor Project: Toward a Measure of Transparency
+
+[^10]: [Seoul National University](https://doi.org/10.1080/21670811.2021.2006073) - Fact-Checking and Audience Engagement
+
+[^11]: [EU JRC](https://joint-research-centre.ec.europa.eu/reports-and-technical-documentation/online-copyright-enforcement-consumer-behavior-and-market-structure_en) - Online Copyright Enforcement, Consumer Behavior, and Market Structure

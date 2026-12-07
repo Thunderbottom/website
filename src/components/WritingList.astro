@@ -1,6 +1,5 @@
 ---
-import PostRow from "@components/PostRow.astro";
-import NoteRow from "@components/NoteRow.astro";
+import WritingRow from "@components/WritingRow.astro";
 import Band from "@components/Band.astro";
 import type { WritingItem } from "@lib/writing";
 import { calendarYear } from "@lib/date";
@@ -13,6 +12,8 @@ interface Props {
   compact?: boolean;
   /** Group under year headings (the indexes) or one plain list. */
   byYear?: boolean;
+  /** Show post descriptions even in a short, ungrouped list. */
+  summaries?: boolean;
   empty?: string;
 }
 
@@ -21,6 +22,7 @@ const {
   showKind = false,
   compact = false,
   byYear = true,
+  summaries = byYear,
   empty = "Nothing here yet.",
 } = Astro.props;
 
@@ -28,6 +30,7 @@ const years = Map.groupBy(items, (item) => calendarYear(item.entry.data.date));
 const groups = byYear
   ? [...years.entries()].sort((a, b) => b[0] - a[0])
   : [[0, items] as const];
+const row = { showKind, compact, details: summaries };
 ---
 
 {items.length === 0 ? (
@@ -37,27 +40,13 @@ const groups = byYear
     byYear ? (
       <Band title={year} count={group.length}>
         <div class="log">
-          {group.map((item) =>
-            item.kind === "post" ? (
-              <PostRow post={item.entry} />
-            ) : (
-              <NoteRow
-                note={item.entry}
-                showKind={showKind}
-                compact={compact}
-              />
-            ),
-          )}
+          {group.map((item) => (
+            <WritingRow {item} {...row} />
+          ))}
         </div>
       </Band>
     ) : (
-      group.map((item) =>
-        item.kind === "post" ? (
-          <PostRow post={item.entry} details={false} />
-        ) : (
-          <NoteRow note={item.entry} showKind={showKind} compact={compact} />
-        ),
-      )
+      group.map((item) => <WritingRow {item} {...row} />)
     ),
   )
 )}

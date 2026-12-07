@@ -1,6 +1,13 @@
 import type { APIRoute } from "astro";
-import { FEATURES, PAGES } from "@site";
-import { SITE, formatDate } from "@lib/config";
+import {
+  BLOG,
+  NOTES,
+  NOW,
+  PHOTOGRAPHY,
+  PROJECTS_CONFIG,
+  SITE,
+  formatDate,
+} from "@lib/config";
 import {
   getNotes,
   getPosts,
@@ -19,18 +26,11 @@ export const GET: APIRoute = async () => {
 
   const sections = [
     line("Home", "/", "Introduction and recent writing"),
-    FEATURES.blog && line(PAGES.blog.TITLE, "/blog/", PAGES.blog.DESCRIPTION),
-    notes.length > 0 &&
-      line(PAGES.notes.TITLE, "/notes/", PAGES.notes.DESCRIPTION),
-    FEATURES.photography &&
-      line(
-        PAGES.photography.TITLE,
-        "/photography/",
-        PAGES.photography.DESCRIPTION,
-      ),
-    FEATURES.projects &&
-      line(PAGES.projects.TITLE, "/projects/", PAGES.projects.DESCRIPTION),
-    FEATURES.now && line(PAGES.now.TITLE, "/now/", PAGES.now.DESCRIPTION),
+    line(BLOG.TITLE, "/blog/", BLOG.DESCRIPTION),
+    line(NOTES.TITLE, "/notes/", NOTES.DESCRIPTION),
+    line(PHOTOGRAPHY.TITLE, "/photography/", PHOTOGRAPHY.DESCRIPTION),
+    line(PROJECTS_CONFIG.TITLE, "/projects/", PROJECTS_CONFIG.DESCRIPTION),
+    line(NOW.TITLE, "/now/", NOW.DESCRIPTION),
     posts.length > 0 && line("RSS feed", "/rss.xml", "Posts"),
     notes.length > 0 && line("Notes feed", "/notes/rss.xml", "Notes"),
     line("Sitemap", "/sitemap-index.xml", "Every page on the site"),

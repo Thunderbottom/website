@@ -4,7 +4,7 @@ description: "An honest look at why Nix's complex but powerful approach to packa
 date: "2025-05-26T17:58:26+05:30"
 
 slug: "its-time-to-give-nix-a-chance"
-tags: "nix,linux"
+tags: "Nix,Linux"
 ---
 
 The modern developer tooling ecosystem has exploded with choices, leading to frustrating scenarios where some piece of code builds perfectly on someone's system, runs flawlessly in production, but mysteriously fails to build for you and you have absolutely no idea why. You're left debugging with no clear direction—perhaps it's a missing system dependency, a subtly different library version, or some environment variable that exists somewhere in the void, and nowhere else.
@@ -51,7 +51,7 @@ These hashes are computed using SHA-256 over the package's complete build depend
 
 Technically, you might state that hash collisions are possible with any cryptographic hash function, and you won't be wrong here. However, the probability of a SHA-256 collision is approximately one in 2<sup>128</sup>—or roughly **_one in 340 undecillion!_**. For perspective, this is far less likely than being struck by lightning while simultaneously winning the lottery multiple times.
 
-More importantly, Nix implements robust failsafe mechanisms. It uses NAR (Nix Archive) hashes, a deterministic format that canonicalizes source trees by normalizing timestamps, file permissions, and directory ordering. Unlike traditional TAR archives which include non-deterministic metadata, NAR hashes ensure identical content always produces identical hashes. Nix validates packages using both the NAR hash and additional metadata like Git revision hashes, providing multiple layers of integrity verification. This has prevented an issue in the past, where GitHub changed the hash format of their archives, causing systems and services depending on these hashes to fail.<Sidenote id="1">[Hash Collision](https://flox.dev/blog/hash-collision/) - Flox</Sidenote>
+More importantly, Nix implements robust failsafe mechanisms. It uses NAR (Nix Archive) hashes, a deterministic format that canonicalizes source trees by normalizing timestamps, file permissions, and directory ordering. Unlike traditional TAR archives which include non-deterministic metadata, NAR hashes ensure identical content always produces identical hashes. Nix validates packages using both the NAR hash and additional metadata like Git revision hashes, providing multiple layers of integrity verification. This has prevented an issue in the past, where GitHub changed the hash format of their archives, causing systems and services depending on these hashes to fail.[^1]
 
 This isolation means multiple versions coexist without conflicts. Your React app gets Node.js 18, the legacy API keeps Node.js 16, and they exist in completely separate filesystem namespaces.
 
@@ -59,7 +59,7 @@ Now, I'm in no way trying to proliferate a [15<sup>th</sup> competing standard](
 
 ## Reproducible Environments with Flakes
 
-Modern Nix organizes projects using "flakes"<Sidenote id="2">[Nix flakes](https://zero-to-nix.com/concepts/flakes/) - Zero to Nix</Sidenote>—standardized specifications that pin every dependency with cryptographic precision. Think of them as `package.json` or `Cargo.toml`, but with mathematical guarantees that every single build will result in the same derivation, no matter when, where, or how you build it.
+Modern Nix organizes projects using "flakes"[^2]—standardized specifications that pin every dependency with cryptographic precision. Think of them as `package.json` or `Cargo.toml`, but with mathematical guarantees that every single build will result in the same derivation, no matter when, where, or how you build it.
 
 While flakes have been "experimental" for quite a long time now, it has truly pushed Nix one step closer to complete reproducibility and shared development environments. For clarity, [Experimental does not mean unstable](https://determinate.systems/posts/experimental-does-not-mean-unstable/), as flakes have practically been "stable" since 2021, despite the experimental tag. Here's what a simple flake might look like:
 
@@ -89,7 +89,7 @@ While flakes have been "experimental" for quite a long time now, it has truly pu
 }
 ```
 
-Let's take this as an example. When you share this flake (along with the `flake.lock`) with someone and they build it, they get exactly—not approximately—the same environment as when you created the flake. The automatically generated `flake.lock`<Sidenote id="3">[The `flake.lock` file](https://zero-to-nix.com/concepts/flakes/#lockfile) - Zero to Nix</Sidenote> file contains cryptographic hashes for every dependency in the transitive closure. This means that building this same flake over and over again, even a few years down the line, will ideally still result in the exact same environment. Well, at least until the source of the software disappears from the face of the earth, _and_ the Nix binary cache contracts bit-rot.
+Let's take this as an example. When you share this flake (along with the `flake.lock`) with someone and they build it, they get exactly—not approximately—the same environment as when you created the flake. The automatically generated `flake.lock`[^3] file contains cryptographic hashes for every dependency in the transitive closure. This means that building this same flake over and over again, even a few years down the line, will ideally still result in the exact same environment. Well, at least until the source of the software disappears from the face of the earth, _and_ the Nix binary cache contracts bit-rot.
 
 Also, these Nix flakes are backed by git and only include tracked files in builds, ensuring forgotten local files and hash changes cause immediate build failures rather than silent inconsistencies.
 
@@ -149,7 +149,7 @@ Package directory names correspond to cryptographic hashes that take into accoun
 
 ## Development Environment Excellence
 
-Beyond core benefits, Nix's ecosystem provides sophisticated tooling for seamless workflows. With `nix-direnv`<Sidenote id="4">[`nix-direnv`](https://github.com/nix-community/nix-direnv) - GitHub</Sidenote>, an extension to `direnv`, Nix flake environments activate automatically when changing directories:
+Beyond core benefits, Nix's ecosystem provides sophisticated tooling for seamless workflows. With `nix-direnv`[^4], an extension to `direnv`, Nix flake environments activate automatically when changing directories:
 
 ```bash
 # .envrc file
@@ -188,7 +188,7 @@ Ad-hoc binaries downloaded from the internet cannot run on NixOS without explici
 
 ### Controlled Binary Execution
 
-Although not impossible, to run external binaries, you need tools like `nix-ld`<Sidenote id="5">[`nix-ld`](https://github.com/nix-community/nix-ld) - GitHub</Sidenote> which provides controlled access to a compatibility layer. This forced deliberation makes it much harder for malicious software to execute unnoticed.
+Although not impossible, to run external binaries, you need tools like `nix-ld`[^5] which provides controlled access to a compatibility layer. This forced deliberation makes it much harder for malicious software to execute unnoticed.
 
 While this isn't "security through obscurity" (the design is well-documented), it does mean that common attack vectors simply don't work in a Nix environment, providing defense-in-depth against malware targeting traditional Linux systems.
 
@@ -281,3 +281,13 @@ The learning investment is significant, but for teams struggling with environmen
 The best tool isn't always the most popular one—sometimes it's the one that actually solves your problems.
 
 _**P.S.**: This website runs on my [homelab](https://git.deku.moe/thunderbottom/flakes) running NixOS._
+
+[^1]: [Hash Collision](https://flox.dev/blog/hash-collision/) - Flox
+
+[^2]: [Nix flakes](https://zero-to-nix.com/concepts/flakes/) - Zero to Nix
+
+[^3]: [The `flake.lock` file](https://zero-to-nix.com/concepts/flakes/#lockfile) - Zero to Nix
+
+[^4]: [`nix-direnv`](https://github.com/nix-community/nix-direnv) - GitHub
+
+[^5]: [`nix-ld`](https://github.com/nix-community/nix-ld) - GitHub

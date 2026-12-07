@@ -9,8 +9,8 @@ export interface FontData {
 }
 
 // The share-image generator (satori) needs static TTF/WOFF files, not the
-// variable WOFF2 the site serves: static cuts of the same three families
-// (Playfair at its display optical size), each subset to Latin.
+// variable WOFF2 the site serves. These Latin subsets are the share-card
+// fonts, separate from the website's text and code fonts.
 const FONTS = [
   { file: "playfair/og-playfair-600.ttf", name: "Playfair", weight: 600 },
   {
