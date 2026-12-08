@@ -1,7 +1,5 @@
 ---
-import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
-import BackToPrev from "@components/BackToPrev.astro";
+import SectionLayout from "@layouts/SectionLayout.astro";
 import WritingList from "@components/WritingList.astro";
 import { getWriting, writingTopics, type WritingItem } from "@lib/writing";
 
@@ -20,22 +18,12 @@ interface Props {
 const { displayTag, items } = Astro.props;
 ---
 
-<PageLayout
-  title={`${displayTag} · Topics`}
-  description={`Writing about ${displayTag}`}
+<SectionLayout
+  title={displayTag}
+  description={`${items.length} ${items.length === 1 ? "piece" : "pieces"}`}
+  pageTitle={`${displayTag} · Topics`}
+  pageDescription={`Writing about ${displayTag}`}
+  back={{ href: "/tags", label: "Topics" }}
 >
-  <Container class="stack stack-md">
-    <BackToPrev href="/tags">All topics</BackToPrev>
-
-    <div class="page-head">
-      <h1 class="title">{displayTag}</h1>
-      <p class="label sub">
-        {`${items.length} ${items.length === 1 ? "piece" : "pieces"}`}
-      </p>
-    </div>
-
-    <div class="log">
-      <WritingList items={items} byYear={false} summaries compact showKind />
-    </div>
-  </Container>
-</PageLayout>
+  <WritingList items={items} byYear={false} summaries showKind />
+</SectionLayout>

@@ -14,7 +14,6 @@ html {
   background: var(--bg);
   scroll-padding-top: 1rem;
   overflow-y: scroll;
-  scroll-behavior: smooth;
   scrollbar-gutter: stable;
   scrollbar-color: var(--rule-strong) transparent;
 }
@@ -92,8 +91,9 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width, 2px) solid
+    var(--focus-ring-color, var(--accent));
+  outline-offset: var(--focus-ring-offset, 2px);
 }
 
 [hidden] {
@@ -284,8 +284,14 @@ main {
   vertical-align: -0.05em;
 }
 
-.arrow {
+.icon-arrow {
+  flex: none;
+}
+
+.band-arrow {
+  display: inline-block;
   color: var(--accent);
+  vertical-align: -0.22em;
 }
 
 .back {
@@ -460,20 +466,30 @@ main {
 
 /* Rows: the ledger ------------------------------------------------------- */
 
-.log {
+.entry-list {
+  display: grid;
+  gap: clamp(1.25rem, 2.4vw, 2rem);
   list-style: none;
+}
+
+.band-body > .entry-list {
+  padding-block-start: 0.875rem;
 }
 
 .log-row {
   display: grid;
   grid-template-columns: 6.5rem minmax(0, 1fr);
-  column-gap: 1.5rem;
+  column-gap: 1.25rem;
   align-items: baseline;
-  padding-block: 1.1rem;
-  border-bottom: 1px solid var(--rule);
 }
 
-.log-date {
+a.log-row {
+  min-block-size: 2.75rem;
+  padding-block: 0.2rem;
+}
+
+.log-date,
+.entry-kind {
   color: var(--ink-3);
 }
 
@@ -484,7 +500,8 @@ main {
 }
 
 .log-desc {
-  margin-top: 0.35rem;
+  display: block;
+  margin-top: 0.25rem;
   max-width: 62ch;
   color: var(--ink-2);
   text-wrap: pretty;
@@ -504,42 +521,49 @@ main {
   }
 }
 
-.tag-list {
+/* Chronological navigation on individual entries. */
+.entry-nav {
+  display: grid;
+  gap: 1rem 1.5rem;
+  margin-block-start: clamp(2.5rem, 6vw, 4rem);
+  padding-block-start: 0.875rem;
+  border-block-start: 1px solid var(--rule);
+}
+
+.entry-nav a {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  min-block-size: 2.75rem;
+}
+
+.entry-nav [rel="next"] {
+  text-align: end;
+}
+
+.entry-nav-direction {
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-a.tag-link {
-  display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  min-height: 44px;
-  padding: 0 0.9rem;
-  border: 1px solid var(--control);
+  gap: 0.4rem;
   color: var(--ink-2);
-  transition:
-    border-color 150ms var(--ease),
-    color 150ms var(--ease);
 }
 
-a.tag-link span {
-  color: var(--ink-3);
+.entry-nav [rel="next"] .entry-nav-direction {
+  justify-content: end;
 }
 
-a.tag-link:is(:hover, :focus-visible) {
-  border-color: var(--accent);
-  color: var(--ink);
+.entry-nav-title {
+  text-wrap: pretty;
 }
 
-a.tag-link[aria-current] {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
-}
+@media (min-width: 40rem) {
+  .entry-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 
-a.tag-link[aria-current] span {
-  color: inherit;
+  .entry-nav [rel="next"] {
+    grid-column: 2;
+  }
 }
 
 /* Publication metadata, before the title. */
@@ -557,33 +581,7 @@ a.tag-link[aria-current] span {
   color: var(--rule-strong);
 }
 
-/* Page heads ------------------------------------------------------------- */
-
-.page-head {
-  grid-column: main-start / side-end;
-}
-
-.page-head > * + * {
-  margin-top: 1.25rem;
-}
-
-.page-head .sub {
-  max-width: 34em;
-  color: var(--ink-2);
-}
-
-.head-row {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.head-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.5rem;
-  color: var(--ink-2);
-}
+/* Shared text helpers ---------------------------------------------------- */
 
 .empty {
   padding-block: 2rem;
@@ -592,10 +590,6 @@ a.tag-link[aria-current] span {
 
 .label {
   color: var(--ink-3);
-}
-
-.meta {
-  color: var(--ink-2);
 }
 
 .quip {

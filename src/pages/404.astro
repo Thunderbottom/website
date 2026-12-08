@@ -1,39 +1,22 @@
 ---
-import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
+import SectionLayout from "@layouts/SectionLayout.astro";
 import WritingList from "@components/WritingList.astro";
-import Link from "@components/Link.astro";
 import Band from "@components/Band.astro";
 import { getWriting } from "@lib/writing";
 
 const recent = (await getWriting()).slice(0, 3);
 ---
 
-<PageLayout
-  title="Page Not Found"
-  description="This page doesn’t exist."
+<SectionLayout
+  title="Nothing at this address."
+  pageTitle="Page Not Found"
+  description="This page doesn’t exist, or it has moved."
+  back={{ href: "/", label: "Home" }}
   noindex
 >
-  <Container class="stack stack-lg">
-    <section class="page-head">
-      <h1 class="title">Nothing at this address.</h1>
-      <div class="prose">
-        <p>
-          The page you followed a link to doesn’t exist, or it has moved.{" "}
-          <Link href="/" underline>
-            Head back home
-          </Link>
-          , or pick up something recent.
-        </p>
-      </div>
-    </section>
-
-    {recent.length > 0 && (
-      <Band title="Writing" href="/writing" link="All writing">
-        <div class="log">
-          <WritingList items={recent} byYear={false} compact showKind />
-        </div>
-      </Band>
-    )}
-  </Container>
-</PageLayout>
+  {recent.length > 0 && (
+    <Band title="Writing" href="/writing" link="All writing">
+      <WritingList items={recent} byYear={false} showKind />
+    </Band>
+  )}
+</SectionLayout>

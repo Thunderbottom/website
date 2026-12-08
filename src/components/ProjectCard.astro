@@ -4,9 +4,11 @@ import type { ProjectItem } from "@lib/projects";
 
 interface Props {
   project: ProjectItem;
+  /** Keep section previews to a title and description. */
+  compact?: boolean;
 }
 
-const { project } = Astro.props;
+const { project, compact = false } = Astro.props;
 const primaryUrl = project.websiteURL || project.repoURL || project.demoURL;
 const seen = new Set([primaryUrl]);
 const links = [
@@ -19,7 +21,7 @@ const links = [
 });
 ---
 
-<li class="project-entry">
+<li>
   <h3 class="log-title">
     {primaryUrl ? (
       <Link href={primaryUrl} external underline>
@@ -30,7 +32,7 @@ const links = [
     )}
   </h3>
   <p class="log-desc">{project.description}</p>
-  {links.length > 0 && (
+  {!compact && links.length > 0 && (
     <div class="project-links">
       {links.map(({ href, label }) => (
         <Link href={href} external underline>
@@ -41,10 +43,3 @@ const links = [
     </div>
   )}
 </li>
-
-<style>
-  .project-entry {
-    padding-block: 1rem;
-    border-block-end: 1px solid var(--rule);
-  }
-</style>

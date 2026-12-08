@@ -1,41 +1,38 @@
 ---
-import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
-import PageHeader from "@components/PageHeader.astro";
-import BackToPrev from "@components/BackToPrev.astro";
+import SectionLayout from "@layouts/SectionLayout.astro";
 import { getWriting, writingTopics } from "@lib/writing";
 
 const topics = writingTopics(await getWriting());
 const description = "Find related writing by subject.";
 ---
 
-<PageLayout title="Topics" {description}>
-  <Container class="stack stack-md">
-    <BackToPrev href="/writing">Writing</BackToPrev>
-    <PageHeader title="Topics" {description} />
-
-    {topics.length ? (
-      <ul class="topic-list" role="list">
-        {topics.map(({ slug, label, items }) => (
-          <li>
-            <a href={`/tags/${slug}/`} class="topic-link link">
-              <span class="link-underline">{label}</span>
-              <span class="count">
-                {items.length} {items.length === 1 ? "piece" : "pieces"}
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p class="empty">No topics yet.</p>
-    )}
-  </Container>
-</PageLayout>
+<SectionLayout
+  title="Topics"
+  {description}
+  back={{ href: "/writing", label: "Writing" }}
+>
+  {topics.length ? (
+    <ul class="entry-list topic-list" role="list">
+      {topics.map(({ slug, label, items }) => (
+        <li>
+          <a href={`/tags/${slug}/`} class="topic-link link">
+            <span class="link-underline">{label}</span>
+            <span class="count">
+              {items.length} {items.length === 1 ? "piece" : "pieces"}
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  ) : (
+    <p class="empty">No topics yet.</p>
+  )}
+</SectionLayout>
 
 <style>
   .topic-list {
-    list-style: none;
+    gap: 0.125rem;
+    padding-block-start: 0.5rem;
     border-block-start: 1px solid var(--rule);
   }
 
@@ -46,7 +43,11 @@ const description = "Find related writing by subject.";
     gap: 0.75rem;
     min-height: 2.75rem;
     padding-block: 0.625rem;
-    border-block-end: 1px solid var(--rule);
+  }
+
+  .topic-link > :first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .topic-link .count {

@@ -3,8 +3,9 @@ import PageLayout from "@layouts/PageLayout.astro";
 import { generateOgImageUrl } from "@lib/og/utils";
 import Container from "@components/Container.astro";
 import BackToPrev from "@components/BackToPrev.astro";
+import EntryNav from "@components/EntryNav.astro";
+import PhotoSpread from "@components/PhotoSpread.astro";
 import { PHOTOGRAPHY, SITE } from "@lib/config";
-import { formatDate } from "@lib/date";
 import { getAllPhotos, photoHref, type ProcessedPhoto } from "@lib/photo-utils";
 
 export async function getStaticPaths() {
@@ -27,9 +28,6 @@ interface Props {
 
 const { photo, newer, older } = Astro.props;
 const { fullImage } = photo.images;
-const ar = (
-  Number(fullImage.attributes.width) / Number(fullImage.attributes.height)
-).toFixed(4);
 const story = photo.body.trim();
 const description =
   story.split("\n")[0] || `${photo.data.title}, ${photo.formattedDate}.`;
@@ -51,101 +49,13 @@ const jsonLd = {
   ogImage={generateOgImageUrl(SITE.URL, `photography/${photo.id}`)}
   jsonLd={jsonLd}
 >
-  <Container>
-    <article
-      class="photo-page"
-      style={`--ar:${ar};--placeholder:${photo.placeholder}`}
-    >
-      <div class="photo-back">
-        <BackToPrev href="/photography">{PHOTOGRAPHY.TITLE}</BackToPrev>
-      </div>
-
-      <figure class="photo-stage">
-        <img
-          src={fullImage.src}
-          srcset={fullImage.srcSet.attribute}
-          sizes={`(width >= 72rem) min(68rem, calc(${ar} * 84dvh)), (width >= 40rem) min(38rem, calc(${ar} * 84dvh)), 100vw`}
-          data-photo-ar={ar}
-          width={fullImage.attributes.width}
-          height={fullImage.attributes.height}
-          alt={photo.data.alt || photo.data.title}
-          fetchpriority="high"
-          decoding="async"
-        />
-      </figure>
-
-      <div class="photo-info">
-        <header class="photo-text">
-          <h1 class="photo-heading">{photo.data.title}</h1>
-          <time
-            class="photo-date"
-            datetime={new Date(photo.data.date).toISOString()}
-          >
-            {formatDate(photo.data.date)}
-          </time>
-          {story && <p class="photo-note">{story}</p>}
-        </header>
-
-        {photo.exifRows.length > 0 && (
-          <section class="photo-exif" aria-labelledby="exif-title">
-            <h2 class="exif-title" id="exif-title">
-              EXIF Data
-            </h2>
-            <dl class="exif">
-              {photo.exifRows.map((row) => (
-                <div>
-                  <dt>{row.label}</dt>
-                  <dd>
-                    {row.href ? (
-                      <a class="link-underline" href={row.href}>
-                        {row.value}
-                      </a>
-                    ) : (
-                      row.value
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        )}
-
-        {(newer || older) && (
-          <nav class="photo-nav" aria-label="More photos">
-            {newer ? (
-              <a href={photoHref(newer)} rel="prev">
-                <span class="post-nav-label">← Newer</span>
-                <span class="photo-nav-title">{newer.data.title}</span>
-              </a>
-            ) : null}
-            {older && (
-              <a href={photoHref(older)} rel="next" class="next">
-                <span class="post-nav-label">Older →</span>
-                <span class="photo-nav-title">{older.data.title}</span>
-              </a>
-            )}
-          </nav>
-        )}
-      </div>
-    </article>
+  <Container class="photo-page">
+    <BackToPrev href="/photography/">{PHOTOGRAPHY.TITLE}</BackToPrev>
+    <PhotoSpread photo={photo} detail />
+    <EntryNav
+      label="More photos"
+      older={older && { href: photoHref(older), title: older.data.title }}
+      newer={newer && { href: photoHref(newer), title: newer.data.title }}
+    />
   </Container>
 </PageLayout>
-
-<script>
-  document.addEventListener("keydown", (e) => {
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey)
-      return;
-    if (
-      e.target instanceof Element &&
-      e.target.closest("input, textarea, select, [contenteditable]")
-    )
-      return;
-    if (e.key === "Escape") location.href = "/photography/";
-    const rel =
-      e.key === "ArrowLeft" ? "prev" : e.key === "ArrowRight" ? "next" : null;
-    if (rel)
-      document
-        .querySelector<HTMLAnchorElement>(`.photo-nav a[rel="${rel}"]`)
-        ?.click();
-  });
-</script>

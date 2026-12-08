@@ -1,0 +1,73 @@
+---
+import PhotoExif from "@components/PhotoExif.astro";
+import PhotoLightbox from "@components/PhotoLightbox.astro";
+import { formatDate } from "@lib/date";
+import { photoHref, type ProcessedPhoto } from "@lib/photo-utils";
+
+import type { ComponentProps } from "astro/types";
+
+interface Props extends Pick<
+  ComponentProps<typeof PhotoLightbox>,
+  "newer" | "older"
+> {
+  photo: ProcessedPhoto;
+  eager?: boolean;
+  detail?: boolean;
+}
+
+const { photo, detail = false, eager = detail, newer, older } = Astro.props;
+const { fullImage, thumbnailImage } = photo.images;
+const { width, height } = fullImage.attributes;
+const ratio = (Number(width) / Number(height)).toFixed(4);
+const alt = photo.data.alt || photo.data.title;
+const image = detail ? fullImage : thumbnailImage;
+const sizes = detail
+  ? `min(88rem, calc(100vw - 2 * clamp(1rem, 4vw, 2rem)), calc(${ratio} * 112svh))`
+  : `${eager ? "" : "auto, "}(min-width: 72rem) min(48rem, calc(${ratio} * 74svh)), min(38rem, calc(100vw - 2 * clamp(1rem, 4vw, 2rem)))`;
+const story = detail ? photo.body.trim() : "";
+const ImageWrapper = detail ? "div" : "a";
+---
+
+<figure
+  class="photo-spread"
+  style={`--ratio:${ratio};--placeholder:${photo.placeholder}`}
+>
+  <ImageWrapper
+    class="photo-spread-image"
+    id={detail ? undefined : `photo-${photo.id}`}
+    href={detail ? undefined : `#expand-${photo.id}`}
+    aria-label={detail ? undefined : `Enlarge photo: ${alt}`}
+  >
+    <img
+      src={image.src}
+      srcset={image.srcSet.attribute}
+      sizes={sizes}
+      width={width}
+      height={height}
+      alt={alt}
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={eager ? "high" : undefined}
+      decoding="async"
+    />
+  </ImageWrapper>
+  {!detail && <PhotoLightbox {photo} {alt} {newer} {older} />}
+  <figcaption class="photo-spread-caption">
+    <time class="photo-date" datetime={new Date(photo.data.date).toISOString()}>
+      {formatDate(photo.data.date)}
+    </time>
+    {detail ? (
+      <h1 class="photo-spread-title">{photo.data.title}</h1>
+    ) : (
+      <h2 class="photo-spread-title">
+        <a class="link-underline" href={photoHref(photo)}>
+          {photo.data.title}
+        </a>
+      </h2>
+    )}
+    {story &&
+      story
+        .split(/\n\s*\n/)
+        .map((paragraph) => <p class="photo-story">{paragraph}</p>)}
+    <PhotoExif rows={photo.exifRows} {detail} />
+  </figcaption>
+</figure>

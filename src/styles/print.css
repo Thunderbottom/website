@@ -6,7 +6,7 @@
   .site-header,
   .reading-brand,
   .site-footer,
-  .post-nav,
+  .entry-nav,
   .heading-anchor,
   .post-toc-side,
   .post-toc-inline,
@@ -55,20 +55,24 @@
     line-height: 1.35;
   }
 
-  .cv-page.stack-lg {
-    --gap: 1.1rem;
+  .cv-page.section-layout,
+  .cv-page .section-body {
+    row-gap: 1.1rem;
   }
 
-  .cv-page .stack-md {
-    --gap: 0.5rem;
+  .cv-page .section-head {
+    gap: 0.25rem;
   }
 
   .cv-page .band-label a {
     display: none;
   }
 
-  .cv-page .log-row {
-    padding-block: 0.4rem;
+  .cv-page .entry-list {
+    row-gap: 0.75rem;
+  }
+
+  .cv-page .entry-list > li {
     break-inside: avoid;
   }
 

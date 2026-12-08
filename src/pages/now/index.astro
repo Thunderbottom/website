@@ -1,7 +1,6 @@
 ---
 import { getEntry } from "astro:content";
-import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
+import SectionLayout from "@layouts/SectionLayout.astro";
 import Band from "@components/Band.astro";
 import InlineText from "@components/InlineText.astro";
 import { NOW } from "@lib/config";
@@ -10,35 +9,35 @@ const now = (await getEntry("now", "now"))?.data;
 const sections = now?.sections ?? [];
 ---
 
-<PageLayout title={NOW.TITLE} description={NOW.DESCRIPTION}>
-  <Container class="stack stack-md">
-    <div class="page-head">
-      <h1 class="title">{NOW.TITLE}</h1>
-      {now?.updated && (
-        <p class="updated">
-          Page updated{" "}
-          <time datetime={now.updated.toISOString().slice(0, 10)}>
-            {now.updated.toISOString().slice(0, 10)}
-          </time>
-        </p>
-      )}
-      {now?.quip && <p class="quip">“{now.quip}”</p>}
-    </div>
+<SectionLayout
+  title={NOW.TITLE}
+  description={now?.quip ? `“${now.quip}”` : NOW.DESCRIPTION}
+  pageDescription={NOW.DESCRIPTION}
+>
+  <Fragment slot="meta">
+    {now?.updated && (
+      <p>
+        Page updated{" "}
+        <time datetime={now.updated.toISOString().slice(0, 10)}>
+          {now.updated.toISOString().slice(0, 10)}
+        </time>
+      </p>
+    )}
+  </Fragment>
 
-    {sections.map((section) => (
-      <Band title={section.title}>
-        {section.items.length > 0 ? (
-          <ul class="now-list" role="list">
-            {section.items.map((item) => (
-              <li>
-                <InlineText text={item} />
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p class="empty">Nothing at the moment.</p>
-        )}
-      </Band>
-    ))}
-  </Container>
-</PageLayout>
+  {sections.map((section) => (
+    <Band title={section.title}>
+      {section.items.length > 0 ? (
+        <ul class="now-list" role="list">
+          {section.items.map((item) => (
+            <li>
+              <InlineText text={item} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="empty">Nothing at the moment.</p>
+      )}
+    </Band>
+  ))}
+</SectionLayout>

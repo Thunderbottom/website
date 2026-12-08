@@ -58,7 +58,7 @@ export function writingFeeds(counts: WritingCounts) {
   ];
 }
 
-export const postHref = (post: Post) => `/blog/${post.id}/`;
+const postHref = (post: Post) => `/blog/${post.id}/`;
 export const noteHref = (note: Note) => `/notes/${note.id}/`;
 export const itemHref = (item: WritingItem) =>
   item.kind === "post" ? postHref(item.entry) : noteHref(item.entry);

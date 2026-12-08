@@ -5,9 +5,10 @@ import Container from "@components/Container.astro";
 import Band from "@components/Band.astro";
 import WritingList from "@components/WritingList.astro";
 import PhotoCard from "@components/PhotoCard.astro";
+import ProjectCard from "@components/ProjectCard.astro";
 import InlineText from "@components/InlineText.astro";
 import MarkdownLink from "@components/MarkdownLink.astro";
-import { SITE, SOCIALS, HOME, formatDate, calendarYear } from "@lib/config";
+import { SITE, SOCIALS, HOME, formatDate } from "@lib/config";
 import { getProjects } from "@lib/projects";
 import {
   getAllPhotos,
@@ -128,9 +129,7 @@ const jsonLd = {
           )}
         </a>
         {rest.length > 0 && (
-          <div class="log">
-            <WritingList items={rest} byYear={false} compact showKind />
-          </div>
+          <WritingList items={rest} byYear={false} showKind />
         )}
       </Band>
     )}
@@ -172,40 +171,10 @@ const jsonLd = {
         href="/projects"
         link="All projects"
       >
-        <ul class="project-index">
-          {projects.map((project) => {
-            const url =
-              project.websiteURL || project.repoURL || project.demoURL;
-            const meta = [project.tags?.[0], calendarYear(project.date)]
-              .filter(Boolean)
-              .join(", ");
-            const body = (
-              <>
-                <span class="project-name">
-                  {project.title}
-                  {url && (
-                    <span class="arrow" aria-hidden="true">
-                      {" "}
-                      ↗
-                    </span>
-                  )}
-                </span>
-                <span class="project-desc">{project.description}</span>
-                <span class="project-meta">{meta}</span>
-              </>
-            );
-            return (
-              <li>
-                {url ? (
-                  <a href={url} class="project">
-                    {body}
-                  </a>
-                ) : (
-                  <div class="project">{body}</div>
-                )}
-              </li>
-            );
-          })}
+        <ul class="entry-list project-index" role="list">
+          {projects.map((project) => (
+            <ProjectCard {project} compact />
+          ))}
         </ul>
       </Band>
     )}

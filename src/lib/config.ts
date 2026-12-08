@@ -1,6 +1,5 @@
 import { SITE as SITE_CONFIG, SOCIALS as SOCIAL_LINKS } from "@site";
 
-import { calendarYear } from "@lib/date";
 export { formatDate, calendarYear } from "@lib/date";
 
 export interface PageConfig {
@@ -62,18 +61,6 @@ export const NAVIGATION: NavigationItem[] = [
   { name: "Projects", url: "/projects" },
   { name: "Now", url: "/now" },
 ];
-
-export interface PhotoGroup {
-  key: string;
-  label: string;
-  /** Photos in the whole year, not just the ones loaded so far. */
-  count?: number;
-}
-
-export function getPhotoGroup(date: Date | string): PhotoGroup {
-  const year = String(calendarYear(date));
-  return { key: year, label: year };
-}
 
 export const IMAGE_SETTINGS = {
   THUMBNAIL: {

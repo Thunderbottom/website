@@ -1,73 +1,34 @@
-/* Motion communicates state, not the arrival of static reading content.
-   Lists, photographs and page copy are visible immediately on every visit. */
+/* Motion communicates state, not the arrival of static reading content. */
 @media (prefers-reduced-motion: no-preference) {
-  .lightbox-body > .viewer-enter {
-    animation: viewer-enter 180ms var(--ease);
+  html {
+    scroll-behavior: smooth;
   }
 
-  @keyframes viewer-enter {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  :is(.lightbox-step, .lightbox-close, .lightbox-details-toggle) {
-    transition: scale 120ms var(--ease);
-  }
-
-  :is(
-    .theme-toggle,
-    .lightbox-step,
-    .lightbox-close,
-    .lightbox-details-toggle
-  ):focus-visible {
-    /* Switching from pointer to keyboard also cancels an in-flight release. */
+  .theme-toggle:focus-visible {
     transition: none;
   }
 
-  /* Only the control compresses, never the label/layout around it. Native
-     focus-visible keeps keyboard activation free of press animation. */
-  :is(
-      .theme-toggle,
-      .lightbox-step,
-      .lightbox-close,
-      .lightbox-details-toggle
-    ):active:not(:focus-visible) {
+  .theme-toggle:active:not(:focus-visible) {
     scale: 0.98;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto !important;
-  }
-
   .theme-toggle,
   .theme-toggle svg,
   .skip-link,
-  .toc-chevron,
-  .lightbox-step,
-  .lightbox-close,
-  .lightbox-details-toggle {
+  .toc-chevron {
     transition: none;
   }
 }
 
 @media (prefers-contrast: high) {
-  .photo-card,
-  .message,
-  .tag,
-  a.tag-link {
+  .message {
     border-width: 2px;
   }
 
-  :focus-visible {
-    outline: 3px solid currentColor;
-    outline-offset: 2px;
+  :root {
+    --focus-ring-width: 3px;
+    --focus-ring-color: currentColor;
   }
 }

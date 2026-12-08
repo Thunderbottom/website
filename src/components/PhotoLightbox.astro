@@ -1,459 +1,100 @@
 ---
-import IconChevronLeft from "@assets/icons/IconChevronLeft.astro";
-import { photoHref, type ProcessedPhoto } from "@lib/photo-utils";
+import type { ProcessedPhoto } from "@lib/photo-utils";
 
-interface Props {
-  sequence?: ProcessedPhoto[];
+interface Neighbor {
+  id: string;
+  page?: string;
 }
 
-const { sequence } = Astro.props;
-const entries = sequence?.map((photo) => ({
-  path: photoHref(photo),
-  title: photo.data.title,
-}));
+interface Props {
+  photo: ProcessedPhoto;
+  alt: string;
+  newer?: Neighbor;
+  older?: Neighbor;
+}
+
+const { photo, alt, newer, older } = Astro.props;
+const image = photo.images.fullImage;
+const url = (width: number) =>
+  `url(${JSON.stringify(image.srcSet.values.find(({ descriptor }) => descriptor === `${width}w`)?.url ?? image.src)})`;
+const mobile = `image-set(${url(640)} 1x, ${url(1200)} 2x)`;
+const desktop = `image-set(${url(1800)} 1x, ${url(2400)} 2x)`;
+const arrows = [
+  {
+    neighbor: newer,
+    side: "left",
+    label: "Previous photo",
+    path: "m12.5 4-6 6 6 6",
+  },
+  {
+    neighbor: older,
+    side: "right",
+    label: "Next photo",
+    path: "m7.5 4 6 6-6 6",
+  },
+];
 ---
 
-<dialog
-  id="lightbox"
-  aria-label="Photo viewer"
-  data-sequence={entries ? JSON.stringify(entries) : undefined}
+<div
+  class="photo-lightbox"
+  id={`expand-${photo.id}`}
+  role="dialog"
+  aria-modal="true"
+  aria-label={photo.data.title}
+  tabindex="-1"
 >
-  <div class="lightbox-toolbar">
-    <button type="button" class="lightbox-close" data-lightbox-close autofocus>
-      Close
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path
-          d="m4 4 8 8M12 4l-8 8"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-        />
-      </svg>
-    </button>
-    <p class="lightbox-status" role="status" aria-atomic="true"></p>
-  </div>
   <div
-    class="lightbox-body"
-    role="region"
-    aria-label="Photograph and caption"
-    tabindex="0"
-    aria-busy="false"
+    class="photo-lightbox-image"
+    role="img"
+    aria-label={alt}
+    style={`--photo-mobile:${mobile};--photo-desktop:${desktop}`}
   ></div>
-  <!-- After the body in the DOM so Tab follows the visual reading order:
-       Close, photograph and Details, then Newer and Older. The grid places
-       them. -->
-  <div class="lightbox-steps">
-    <button
-      type="button"
-      class="lightbox-step prev"
-      data-lightbox-step="prev"
-      aria-label="Newer photo"
-      hidden
+  <a
+    class="photo-lightbox-control photo-lightbox-close"
+    href={`#photo-${photo.id}`}
+    aria-label="Close photo"
+  >
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+      aria-hidden="true"
     >
-      <IconChevronLeft />
-      <span>Newer</span>
-    </button>
-    <button
-      type="button"
-      class="lightbox-step next"
-      data-lightbox-step="next"
-      aria-label="Older photo"
-      hidden
-    >
-      <span>Older</span>
-      <IconChevronLeft />
-    </button>
-  </div>
-  <template id="lightbox-disclosure">
-    <button
-      type="button"
-      class="lightbox-details-toggle"
-      aria-expanded="false"
-      aria-controls="lightbox-details"
-    >
-      Details
-      <IconChevronLeft />
-    </button>
-    <div
-      id="lightbox-details"
-      class="lightbox-details"
-      role="region"
-      aria-label="Photo details"
-      tabindex="0"
-      hidden
-    ></div>
-  </template>
-</dialog>
-
-<script>
-  const dialog = document.querySelector<HTMLDialogElement>("#lightbox");
-  const body = dialog?.querySelector<HTMLElement>(".lightbox-body");
-  const status = dialog?.querySelector<HTMLElement>(".lightbox-status");
-  const closeButton = dialog?.querySelector<HTMLButtonElement>(
-    "[data-lightbox-close]",
-  );
-
-  if (dialog && body && status && closeButton) {
-    const galleryTitle = document.title;
-    const galleryPath = location.pathname;
-    const photos: { path: string; title: string }[] = dialog.dataset.sequence
-      ? JSON.parse(dialog.dataset.sequence)
-      : Array.from(
-          document.querySelectorAll<HTMLAnchorElement>("a.photo-card"),
-          (a) => ({
-            path: new URL(a.href).pathname,
-            title:
-              a.querySelector(".photo-title")?.textContent?.trim() || "Photo",
-          }),
-        );
-    let index = -1;
-    let version = 0;
-    let pendingPath = "";
-    let closing = false;
-
-    interface Loaded {
-      html: string;
-      title: string;
-    }
-    const cache = new Map<string, Promise<Loaded | null>>();
-    function load(path: string): Promise<Loaded | null> {
-      let hit = cache.get(path);
-      if (!hit) {
-        hit = fetch(path)
-          .then((res) =>
-            res.ok
-              ? res.text()
-              : Promise.reject(new Error("Photo unavailable")),
-          )
-          .then((text) => {
-            const doc = new DOMParser().parseFromString(text, "text/html");
-            const page = doc.querySelector(".photo-page");
-            return page ? { html: page.outerHTML, title: doc.title } : null;
-          })
-          .catch(() => null);
-        cache.set(path, hit);
-        // A temporary failure must be retryable, not cached for this session.
-        hit.then((data) => {
-          if (!data && cache.get(path) === hit) cache.delete(path);
-        });
-        if (cache.size > 5) cache.delete(cache.keys().next().value!);
-      }
-      return hit;
-    }
-
-    function prefetch() {
-      const connection = (
-        navigator as Navigator & {
-          connection?: { saveData?: boolean; effectiveType?: string };
-        }
-      ).connection;
-      if (
-        connection?.saveData ||
-        /(^|-)2g$/.test(connection?.effectiveType || "")
-      )
-        return;
-      // Warm the HTML only: full-size neighbours shouldn't consume a phone's
-      // data just because someone opened one photograph.
-      for (const neighbour of [photos[index - 1], photos[index + 1]]) {
-        if (neighbour) void load(neighbour.path);
-      }
-    }
-
-    const disclosure = dialog.querySelector<HTMLTemplateElement>(
-      "#lightbox-disclosure",
-    )!;
-
-    function prepareDetails(content: DocumentFragment) {
-      const info = content.querySelector(".photo-info");
-      const story = info?.querySelector(".photo-note");
-      const exif = info?.querySelector(".photo-exif");
-      if (!info || (!story && !exif)) return;
-      const controls = disclosure.content.cloneNode(true) as DocumentFragment;
-      const details = controls.querySelector(".lightbox-details")!;
-      if (story) details.append(story);
-      if (exif) details.append(exif);
-      info.append(controls);
-    }
-
-    function toggleDetails(button: HTMLButtonElement, open: boolean) {
-      const details = body!.querySelector<HTMLElement>(".lightbox-details")!;
-      if (!open && details.contains(document.activeElement)) button.focus();
-      button.setAttribute("aria-expanded", String(open));
-      details.hidden = !open;
-      if (!open) {
-        details.scrollTop = 0;
-      } else if (
-        details.getBoundingClientRect().bottom >
-        body!.getBoundingClientRect().bottom
-      ) {
-        // At large text sizes or in a short viewport, reveal the panel
-        // without moving keyboard focus off the disclosure button.
-        details.scrollIntoView({ block: "nearest", behavior: "instant" });
-      }
-    }
-
-    function syncSteps() {
-      dialog!
-        .querySelectorAll<HTMLButtonElement>("[data-lightbox-step]")
-        .forEach((button) => {
-          const next =
-            index + (button.dataset.lightboxStep === "prev" ? -1 : 1);
-          if (!photos[next] && button === document.activeElement)
-            closeButton!.focus();
-          button.hidden = !photos[next];
-        });
-    }
-
-    async function show(
-      next: number,
-      historyMode: "push" | "replace" | "none",
-      pointerEntry = false,
-    ) {
-      const photo = photos[next];
-      if (!photo || closing || pendingPath === photo.path) return;
-      const animateEntry =
-        pointerEntry &&
-        !dialog!.open &&
-        window.matchMedia("(prefers-reduced-motion: no-preference)").matches;
-      const request = ++version;
-      pendingPath = photo.path;
-      index = next;
-      if (historyMode === "push")
-        history.pushState({ lightbox: true }, "", photo.path);
-      else if (historyMode === "replace")
-        history.replaceState({ lightbox: true }, "", photo.path);
-      body!.setAttribute("aria-busy", "true");
-      status!.dataset.message = "";
-      status!.textContent = `Loading photo ${index + 1} of ${photos.length}…`;
-      dialog!.setAttribute("aria-label", photo.title);
-      if (!dialog!.open) dialog!.showModal();
-      if (body!.contains(document.activeElement)) closeButton!.focus();
-      body!.inert = true;
-      syncSteps();
-
-      const data = await load(photo.path);
-      // Cancelled and superseded requests never mutate the page or redirect.
-      if (request !== version) return;
-      pendingPath = "";
-      if (!data) {
-        location.replace(photo.path);
-        return;
-      }
-      // Set overlay-specific sizes before insertion so the browser doesn't
-      // start downloading a standalone-page candidate and then replace it.
-      const template = document.createElement("template");
-      template.innerHTML = data.html;
-      template.content.querySelector(".photo-nav")?.remove();
-      template.content.querySelector(".photo-back")?.remove();
-      prepareDetails(template.content);
-      if (animateEntry)
-        template.content
-          .querySelector(".photo-page")
-          ?.classList.add("viewer-enter");
-      const image =
-        template.content.querySelector<HTMLImageElement>(".photo-stage img");
-      if (image) {
-        const ar = Number(image.dataset.photoAr) || 1.5;
-        image.sizes = `(min-width: 48rem) min(calc(100vw - 8rem), calc(${ar} * (100dvh - 7rem))), min(100vw, calc(${ar} * (100dvh - 10rem)))`;
-        image.draggable = false;
-      }
-      body!.replaceChildren(template.content);
-      body!.inert = false;
-      body!.scrollTo({ top: 0, behavior: "instant" });
-      document.title = data.title;
-      let imageFailed = false;
-      if (image)
-        await image.decode().catch(() => {
-          imageFailed = true;
-        });
-      if (request !== version) return;
-      body!.setAttribute("aria-busy", "false");
-      status!.toggleAttribute("data-message", imageFailed);
-      status!.textContent = imageFailed
-        ? "Image unavailable. "
-        : `${index + 1} of ${photos.length}`;
-      if (imageFailed) {
-        // A broken image paints its alt text outside the stage at large text
-        // sizes. The status line already explains and offers the way out.
-        image!.hidden = true;
-        const fallback = document.createElement("a");
-        fallback.href = photo.path;
-        fallback.textContent = "Open photo page";
-        status!.append(fallback);
-      }
-      prefetch();
-    }
-
-    function hide() {
-      ++version;
-      pendingPath = "";
-      index = -1;
-      closing = false;
-      if (dialog!.open) dialog!.close();
-      body!.replaceChildren();
-      body!.inert = false;
-      body!.setAttribute("aria-busy", "false");
-      status!.textContent = "";
-      document.title = galleryTitle;
-    }
-
-    function close() {
-      if (closing) return;
-      ++version;
-      pendingPath = "";
-      if (history.state?.lightbox) {
-        closing = true;
-        history.back();
-      } else hide();
-    }
-
-    function step(direction: number) {
-      if (photos[index + direction]) void show(index + direction, "replace");
-    }
-
-    document.addEventListener("click", (e) => {
-      if (!(e.target instanceof Element)) return;
-      const target = e.target;
-      const plain =
-        e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
-      const card = target.closest<HTMLAnchorElement>("a.photo-card");
-      if (card && plain) {
-        const next = photos.findIndex(
-          (p) => p.path === new URL(card.href).pathname,
-        );
-        if (next < 0) return;
-        e.preventDefault();
-        void show(next, dialog!.open ? "replace" : "push", e.detail > 0);
-        return;
-      }
-      const arrow = target.closest<HTMLElement>("[data-lightbox-step]");
-      if (arrow) step(arrow.dataset.lightboxStep === "prev" ? -1 : 1);
-      if (target.closest("[data-lightbox-close]")) close();
-      const detailsButton = target.closest<HTMLButtonElement>(
-        ".lightbox-details-toggle",
-      );
-      if (detailsButton) {
-        toggleDetails(
-          detailsButton,
-          detailsButton.getAttribute("aria-expanded") !== "true",
-        );
-      }
-    });
-
-    const finishEntry = (e: AnimationEvent) => {
-      if (e.animationName === "viewer-enter")
-        (e.target as Element).classList.remove("viewer-enter");
-    };
-    dialog.addEventListener("animationend", finishEntry);
-    dialog.addEventListener("animationcancel", finishEntry);
-
-    function dismissDetails() {
-      const expanded = body!.querySelector<HTMLButtonElement>(
-        '.lightbox-details-toggle[aria-expanded="true"]',
-      );
-      if (body!.inert || !expanded) return false;
-      toggleDetails(expanded, false);
-      return true;
-    }
-
-    dialog.addEventListener("cancel", (e) => {
-      e.preventDefault();
-      if (!dismissDetails()) close();
-    });
-    dialog.addEventListener("keydown", (e) => {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      // Collapse before Escape reaches the dialog's native close watcher.
-      if (e.key === "Escape" && dismissDetails()) {
-        e.preventDefault();
-        return;
-      }
-      if (
-        (e.target as Element).closest(
-          "input, textarea, select, [contenteditable]",
-        )
-      )
-        return;
-      if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-        e.preventDefault();
-        step(e.key === "ArrowLeft" ? -1 : 1);
-      }
-    });
-
-    // Only the image stage browses by swipe. Keep vertical scrolling and
-    // browser pinch zoom native, and never turn pinch/pan into navigation.
-    let touch: { id: number; x: number; y: number; version: number } | null =
-      null;
-    const isZoomed = () => (window.visualViewport?.scale ?? 1) > 1.01;
-    const syncZoom = () => dialog.toggleAttribute("data-zoomed", isZoomed());
-    syncZoom();
-    window.visualViewport?.addEventListener("resize", syncZoom);
-    dialog.addEventListener(
-      "touchstart",
-      (e) => {
-        const t = e.touches[0];
-        touch =
-          e.touches.length === 1 &&
-          !body.inert &&
-          !isZoomed() &&
-          (e.target as Element).closest(".photo-stage")
-            ? { id: t.identifier, x: t.clientX, y: t.clientY, version }
-            : null;
-      },
-      { passive: true },
-    );
-    dialog.addEventListener(
-      "touchmove",
-      (e) => {
-        if (!touch) return;
-        const t = e.touches[0];
-        if (
-          e.touches.length !== 1 ||
-          (Math.abs(t.clientY - touch.y) > 12 &&
-            Math.abs(t.clientY - touch.y) >= Math.abs(t.clientX - touch.x))
-        )
-          touch = null;
-      },
-      { passive: true },
-    );
-    dialog.addEventListener(
-      "touchend",
-      (e) => {
-        const start = touch;
-        touch = null;
-        if (
-          !start ||
-          start.version !== version ||
-          e.touches.length ||
-          isZoomed()
-        )
-          return;
-        const t = Array.from(e.changedTouches).find(
-          (t) => t.identifier === start.id,
-        );
-        if (!t) return;
-        const dx = t.clientX - start.x;
-        const dy = t.clientY - start.y;
-        if (Math.abs(dx) >= 50 && Math.abs(dx) >= Math.abs(dy) * 1.5)
-          step(dx < 0 ? 1 : -1);
-      },
-      { passive: true },
-    );
-    dialog.addEventListener("touchcancel", () => {
-      touch = null;
-    });
-
-    addEventListener("popstate", () => {
-      closing = false;
-      const next = photos.findIndex((p) => p.path === location.pathname);
-      if (location.pathname !== galleryPath && next >= 0)
-        void show(next, "none");
-      else hide();
-    });
-  }
-</script>
+      <path d="M5 5l10 10M15 5 5 15" />
+    </svg>
+  </a>
+  {arrows.map(
+    ({ neighbor, side, label, path }) =>
+      neighbor &&
+      (neighbor.page ? ["local", "page"] : ["local"]).map((scope) => (
+        <a
+          class:list={[
+            "photo-lightbox-control",
+            "photo-lightbox-step",
+            `photo-lightbox-${side}`,
+          ]}
+          data-boundary={neighbor.page ? scope : undefined}
+          href={`${scope === "page" ? neighbor.page : ""}#expand-${neighbor.id}`}
+          aria-label={label}
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d={path} />
+          </svg>
+        </a>
+      )),
+  )}
+</div>

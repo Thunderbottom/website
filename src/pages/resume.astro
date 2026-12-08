@@ -1,8 +1,6 @@
 ---
 import { getEntry } from "astro:content";
-import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
-import PageHeader from "@components/PageHeader.astro";
+import SectionLayout from "@layouts/SectionLayout.astro";
 import ProjectCard from "@components/ProjectCard.astro";
 import InlineText from "@components/InlineText.astro";
 import Link from "@components/Link.astro";
@@ -26,102 +24,102 @@ const links = [
 ];
 ---
 
-<PageLayout title="Resume" description={`Resume of ${SITE.NAME}`} noindex>
-  <Container class="stack stack-lg cv-page">
-    <div class="stack stack-md">
-      <PageHeader title={SITE.NAME} description={resume.headline} />
-      <div class="prose">
-        <p>{resume.summary}</p>
-      </div>
-      <nav class="project-links" aria-label="Contact">
-        {links.map((item) => (
-          <>
-            <Link href={item.href} external={item.external} underline>
-              {item.label}
-            </Link>
-          </>
-        ))}
-      </nav>
-    </div>
+<SectionLayout
+  title={SITE.NAME}
+  description={resume.headline}
+  pageTitle="Resume"
+  pageDescription={`Resume of ${SITE.NAME}`}
+  class="cv-page"
+  noindex
+>
+  <nav slot="controls" class="section-action-group" aria-label="Contact">
+    {links.map((item) => (
+      <Link href={item.href} external={item.external} underline>
+        {item.label}
+      </Link>
+    ))}
+  </nav>
+  <div class="prose">
+    <p>{resume.summary}</p>
+  </div>
 
-    <Band title="Experience">
-      <div class="log">
-        {resume.experience.map((role) => (
-          <div class="log-row">
-            <p class="log-date">
-              <time datetime={role.start}>{role.start}</time> to
-              <br />
-              {role.end ? <time datetime={role.end}>{role.end}</time> : "now"}
-            </p>
-            <div>
-              <div class="cv-head">
-                <span class="log-title">{role.company}</span>
-                {role.location && (
-                  <span class="cv-location">{role.location}</span>
-                )}
-              </div>
-              <p class="log-desc">{role.title}</p>
-              {role.points.length > 0 && (
-                <ul class="cv-points">
-                  {role.points.map((point) => (
-                    <li>
-                      <InlineText text={point} />
-                    </li>
-                  ))}
-                </ul>
+  <Band title="Experience">
+    <ul class="entry-list" role="list">
+      {resume.experience.map((role) => (
+        <li class="log-row">
+          <p class="log-date">
+            <time datetime={role.start}>{role.start}</time> to
+            <br />
+            {role.end ? <time datetime={role.end}>{role.end}</time> : "now"}
+          </p>
+          <div>
+            <div class="cv-head">
+              <h3 class="log-title">{role.company}</h3>
+              {role.location && (
+                <span class="cv-location">{role.location}</span>
               )}
             </div>
+            <p class="log-desc">{role.title}</p>
+            {role.points.length > 0 && (
+              <ul class="cv-points">
+                {role.points.map((point) => (
+                  <li>
+                    <InlineText text={point} />
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
-        ))}
-      </div>
-    </Band>
+        </li>
+      ))}
+    </ul>
+  </Band>
 
-    <Band title="Education">
-      <div class="log">
-        {resume.education.map((item) => (
-          <div class="log-row">
-            <p class="log-date">
-              <time datetime={item.start}>{item.start}</time> to
-              <br />
-              <time datetime={item.end}>{item.end}</time>
-            </p>
-            <div>
-              <div class="cv-head">
-                <span class="log-title">{item.school}</span>
-                <span class="cv-location">{item.location}</span>
-              </div>
-              <p class="log-desc">{item.degree}</p>
+  <Band title="Education">
+    <ul class="entry-list" role="list">
+      {resume.education.map((item) => (
+        <li class="log-row">
+          <p class="log-date">
+            <time datetime={item.start}>{item.start}</time> to
+            <br />
+            <time datetime={item.end}>{item.end}</time>
+          </p>
+          <div>
+            <div class="cv-head">
+              <h3 class="log-title">{item.school}</h3>
+              <span class="cv-location">{item.location}</span>
             </div>
+            <p class="log-desc">{item.degree}</p>
           </div>
-        ))}
-      </div>
-    </Band>
+        </li>
+      ))}
+    </ul>
+  </Band>
 
-    {projects.length > 0 && (
-      <Band title="Projects" href="/projects" link="All projects">
-        <div class="log">
-          {projects.map((project) => (
-            <ProjectCard project={project} />
-          ))}
-        </div>
-      </Band>
-    )}
-
-    <Band title="Skills">
-      <dl class="cv-skills">
-        {resume.skills.map((skill) => (
-          <>
-            <dt>{skill.label}</dt>
-            <dd>{skill.items}</dd>
-          </>
+  {projects.length > 0 && (
+    <Band title="Projects" href="/projects" link="All projects">
+      <ul class="entry-list" role="list">
+        {projects.map((project) => (
+          <ProjectCard project={project} />
         ))}
-        {resume.languages && (
-          <>
-            <dt>Languages</dt>
-            <dd>{resume.languages}</dd>
-          </>
-        )}
-      </dl>
+      </ul>
     </Band>
-  </Container>
-</PageLayout>
+  )}
+
+  <Band title="Skills">
+    <dl class="cv-skills">
+      {resume.skills.map((skill) => (
+        <>
+          <dt>{skill.label}</dt>
+          <dd>{skill.items}</dd>
+        </>
+      ))}
+      {resume.languages && (
+        <>
+          <dt>Languages</dt>
+          <dd>{resume.languages}</dd>
+        </>
+      )}
+    </dl>
+  </Band>
+</SectionLayout>

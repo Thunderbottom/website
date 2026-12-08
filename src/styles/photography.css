@@ -1,21 +1,4 @@
-/* Gallery */
-.photo-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 2.5rem 1rem;
-}
-
-@container page (min-width: 40rem) {
-  .photo-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .photo-grid > [data-landscape] {
-    grid-column: 1 / -1;
-  }
-}
-
+/* Homepage strip */
 .photo-card {
   display: flex;
   flex-direction: column;
@@ -24,457 +7,271 @@
 }
 
 .photo-card img,
-.photo-stage img {
+.photo-spread-image img {
   display: block;
   width: 100%;
   height: auto;
   background: var(--placeholder, var(--bg-sunk));
 }
 
-.photo-title {
+/* Keep the same box before and after a responsive source decodes. */
+.photo-spread img {
+  aspect-ratio: var(--ratio);
+  object-fit: contain;
+}
+
+.photo-title,
+.photo-spread-title {
   color: var(--ink);
 }
 
-/* Photo and story */
-main:has(> .wrap > .photo-page) {
-  padding-top: 0.75rem;
+/* The permalink gives the photograph more room than the archive. */
+main:has(> .photo-page) {
+  padding-top: 1.25rem;
 }
 
-.wrap > .photo-page {
+.photo-page > .back {
+  justify-self: start;
+  margin-block-end: 1.125rem;
+}
+
+.photo-page > .photo-spread {
   grid-column: margin-start / side-end;
+  grid-template-columns: subgrid;
+  gap: clamp(1.25rem, 3vw, 2.5rem) normal;
 }
 
-.photo-back {
-  margin-bottom: 0.5rem;
+.photo-page .photo-spread-image {
+  grid-column: margin-start / side-end;
+  justify-self: center;
+  width: min(88rem, calc(100cqw - 2 * var(--pad)), calc(var(--ratio) * 112svh));
 }
 
-.wrap > .photo-page .photo-stage {
-  width: min(100%, calc(var(--ar) * 84dvh));
-  margin-inline: auto;
+.photo-page .photo-spread-caption {
+  grid-column: main;
 }
 
-@container page (width < 40rem) {
-  .wrap > .photo-page .photo-stage {
-    width: auto;
-    margin-inline: calc(-1 * max(var(--pad), env(safe-area-inset-left)))
-      calc(-1 * max(var(--pad), env(safe-area-inset-right)));
+.photo-feed {
+  display: grid;
+  gap: clamp(3.75rem, 8vw, 7rem);
+}
+
+.photo-spread {
+  display: grid;
+  min-width: 0;
+  gap: 1.125rem;
+}
+
+.photo-spread-image {
+  display: block;
+  min-width: 0;
+}
+
+a.photo-spread-image {
+  cursor: zoom-in;
+}
+
+.photo-spread-caption {
+  min-width: 0;
+}
+
+.photo-feed .photo-spread-caption {
+  max-width: 38ch;
+}
+
+/* Fragment links open one photo, without scripting or eager image requests. */
+.photo-lightbox {
+  --photo-gutter: 1rem;
+  --focus-ring-color: currentColor;
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #171717;
+  color: white;
+}
+
+.photo-lightbox:target {
+  display: grid;
+  place-items: center;
+  visibility: visible;
+}
+
+html:has(.photo-lightbox:target) {
+  overflow: hidden;
+  background: #171717;
+}
+
+/* Keep the archive's place in the document, but take its controls out of Tab order. */
+body:has(.photo-lightbox:target) {
+  visibility: hidden;
+}
+
+.photo-lightbox-image {
+  width: min(
+    calc(100% - 2 * var(--photo-gutter)),
+    calc(var(--ratio) * (100dvh - 8rem))
+  );
+  aspect-ratio: var(--ratio);
+  background: var(--placeholder) center / contain no-repeat;
+}
+
+.photo-lightbox:target .photo-lightbox-image {
+  background-image: var(--photo-mobile);
+}
+
+.photo-lightbox-control {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  background: rgb(255 255 255 / 0.12);
+  border-radius: 50%;
+}
+
+.photo-lightbox-control:is(:hover, :focus-visible) {
+  background: rgb(255 255 255 / 0.24);
+}
+
+.photo-lightbox-close {
+  inset-block-start: max(1rem, env(safe-area-inset-top));
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+}
+
+.photo-lightbox-step {
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+}
+
+.photo-lightbox-left {
+  inset-inline-start: max(1rem, env(safe-area-inset-left));
+}
+
+.photo-lightbox-right {
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+}
+
+/* At a batch boundary, link to the static page only if it isn't appended yet. */
+.photo-lightbox [data-boundary="page"],
+.photo-spread:first-child .photo-lightbox-left[data-boundary="local"],
+.photo-spread:last-child .photo-lightbox-right[data-boundary="local"] {
+  display: none;
+}
+
+.photo-spread:first-child .photo-lightbox-left[data-boundary="page"],
+.photo-spread:last-child .photo-lightbox-right[data-boundary="page"] {
+  display: grid;
+}
+
+@media (min-width: 48rem) {
+  .photo-lightbox {
+    --photo-gutter: 4rem;
   }
-}
 
-.photo-info {
-  width: min(100%, 42rem);
-  margin-inline: auto;
-  padding-top: clamp(1.25rem, 3vw, 2rem);
-}
+  .photo-lightbox:target .photo-lightbox-image {
+    background-image: var(--photo-desktop);
+  }
 
-.photo-info > * + * {
-  margin-top: 2rem;
-}
-
-.photo-heading {
-  text-wrap: balance;
+  .photo-lightbox-step {
+    inset-block: 0;
+    margin-block: auto;
+  }
 }
 
 .photo-date {
   display: block;
-  margin-top: 0.5rem;
-  color: var(--ink-3);
+  margin-block-end: 0.375rem;
+  color: var(--ink-2);
 }
 
-.photo-note {
-  max-width: 60ch;
-  margin-top: 1rem;
-  color: var(--ink);
+.photo-spread-title {
   text-wrap: pretty;
 }
 
-.photo-exif,
-.photo-nav {
-  padding-top: 1.25rem;
-  border-top: 1px solid var(--rule);
+.photo-story {
+  margin-block-start: 0.875rem;
+  text-wrap: pretty;
 }
 
-.exif-title {
-  margin-bottom: 1rem;
-}
-
-.exif {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
-  max-width: 40rem;
-  gap: 1rem;
-}
-
-.exif dt {
-  margin-bottom: 0.25rem;
-  color: var(--ink-3);
-}
-
-.exif dd {
-  overflow-wrap: anywhere;
-}
-
-.photo-nav {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-}
-
-.photo-nav:empty {
-  display: none;
-}
-
-.photo-nav a {
+.photo-settings {
   display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  min-height: 2.75rem;
-  padding-block: 0.5rem;
-}
-
-.photo-nav .next {
-  text-align: right;
-  grid-column: 2;
-}
-
-/* Lightbox */
-#lightbox {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: var(--bg);
-  color: var(--ink);
-  overflow: hidden;
-  overscroll-behavior: contain;
-}
-
-#lightbox[open] {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
-}
-
-html:has(#lightbox[open]) {
-  overflow: hidden;
-  scrollbar-gutter: auto;
-  overscroll-behavior-x: none;
-}
-
-html:has(#lightbox[open]) body {
-  overscroll-behavior-x: none;
-}
-
-.lightbox-toolbar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  grid-row: 1;
-  align-items: center;
-  column-gap: 0.5rem;
-  padding: max(0.125rem, env(safe-area-inset-top))
-    max(0.5rem, env(safe-area-inset-right)) 0.125rem
-    max(0.875rem, env(safe-area-inset-left));
-  border-bottom: 1px solid var(--rule);
-}
-
-.lightbox-status {
-  grid-area: 1 / 1;
-  overflow-wrap: anywhere;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.75rem;
+  margin-block-start: 1rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--rule);
   color: var(--ink-2);
 }
 
-.lightbox-status:empty {
-  display: none;
+.photo-equipment {
+  flex-basis: 100%;
 }
 
-.lightbox-status a {
-  text-decoration: underline;
+.photo-setting dd {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
 }
 
-.lightbox-close {
-  grid-area: 1 / 2;
-}
-
-@container page (width < 23rem) {
-  .lightbox-status[data-message] {
-    grid-area: 2 / 1 / auto / -1;
-    padding-bottom: 0.25rem;
-  }
-}
-
-.lightbox-steps {
-  display: grid;
-  grid-row: 3;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 0.5rem;
-  padding: 0.125rem max(0.5rem, env(safe-area-inset-right))
-    max(0.125rem, env(safe-area-inset-bottom))
-    max(0.5rem, env(safe-area-inset-left));
-  border-top: 1px solid var(--rule);
-}
-
-.lightbox-steps:not(:has(.lightbox-step:not([hidden]))) {
-  display: none;
-}
-
-.lightbox-step.prev {
-  justify-self: start;
-}
-
-.lightbox-step.next {
-  grid-column: 2;
-  justify-self: end;
-}
-
-.lightbox-step[hidden] {
-  display: none;
-}
-
-.lightbox-step.next svg {
-  transform: scaleX(-1);
-}
-
-:is(.lightbox-step, .lightbox-close, .lightbox-details-toggle) svg {
+.photo-setting svg {
   flex: none;
-  width: 1rem;
-  height: 1rem;
+  align-self: flex-start;
+  margin-block-start: 0.2em;
 }
 
-.lightbox-step,
-.lightbox-close,
-.lightbox-details-toggle {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.375rem;
-  min-width: 44px;
-  min-height: 44px;
-  padding-inline: 0.5rem;
-  color: var(--ink-2);
+.photo-filters nav {
+  padding-inline-start: 1rem;
 }
 
-:is(.lightbox-step, .lightbox-close, .lightbox-details-toggle):is(
-  :hover,
-  :focus-visible,
-  [aria-expanded="true"]
-) {
-  color: var(--accent);
+.photo-page-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--rule);
+  margin-block-start: 2rem;
 }
 
-:is(.lightbox-body, .lightbox-details):focus-visible {
-  outline-offset: -2px;
+.photo-page-links [rel="next"] {
+  margin-inline-start: auto;
+  text-align: end;
 }
 
-.lightbox-body {
-  grid-row: 2;
-  min-width: 0;
-  overflow-y: auto;
+.photo-pagination {
+  position: relative;
   overflow-anchor: none;
-  overscroll-behavior: contain;
 }
 
-#lightbox .photo-page {
-  display: grid;
-  /* Leave a minimum image area when enlarged text needs the overflow fallback. */
-  grid-template-rows: minmax(min(26dvh, 12rem), 1fr) auto;
-  min-height: 100%;
-}
-
-#lightbox .photo-stage {
-  display: grid;
-  place-items: center;
-  container-type: size;
-  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
-  touch-action: pan-y pinch-zoom;
-}
-
-#lightbox[data-zoomed] .photo-stage {
-  touch-action: auto;
-}
-
-#lightbox .photo-stage img {
-  width: min(100%, calc(var(--ar) * 100cqh));
-  background: transparent;
-}
-
-#lightbox .photo-info {
-  --viewer-gutter: 0.875rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  column-gap: 0.625rem;
-  width: 100%;
-  padding: 0;
-  border-top: 1px solid var(--rule);
-}
-
-#lightbox .photo-text {
-  padding: 0.625rem 0 0.625rem
-    max(var(--viewer-gutter), env(safe-area-inset-left));
-  overflow-wrap: anywhere;
-}
-
-#lightbox .photo-text:only-child {
-  grid-column: 1 / -1;
-  padding-inline-end: max(var(--viewer-gutter), env(safe-area-inset-right));
-}
-
-#lightbox .photo-heading {
-  text-wrap: unset;
-}
-
-#lightbox .photo-date {
-  margin-top: 0.125rem;
-}
-
-#lightbox .lightbox-details-toggle {
-  margin: 0 max(var(--viewer-gutter), env(safe-area-inset-right)) 0 0;
-  border: 1px solid var(--control);
-  padding-inline: 0.625rem;
-}
-
-#lightbox .lightbox-details-toggle:is(:hover, [aria-expanded="true"]) {
-  border-color: var(--accent);
-}
-
-.lightbox-details-toggle svg {
-  rotate: -90deg;
-}
-
-.lightbox-details-toggle[aria-expanded="true"] svg {
-  rotate: 90deg;
-}
-
-#lightbox .lightbox-details {
-  grid-column: 1 / -1;
-  max-height: min(44dvh, 24rem);
+.photo-page-links[data-auto]:not(:focus-within) {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   margin: 0;
-  padding: 0.875rem max(var(--viewer-gutter), env(safe-area-inset-right)) 1rem
-    max(var(--viewer-gutter), env(safe-area-inset-left));
-  border-top: 1px solid var(--rule);
-  overflow: auto;
-  overflow-wrap: anywhere;
-}
-
-#lightbox .photo-note {
-  margin: 0;
-}
-
-#lightbox .photo-exif {
   padding: 0;
   border: 0;
 }
 
-#lightbox .photo-note + .photo-exif {
-  margin-top: 1rem;
+/* The new batch should come into view rather than anchor to the old footer. */
+body:has([data-photo-feed]) .site-footer {
+  overflow-anchor: none;
 }
 
-#lightbox .exif-title {
-  margin-bottom: 0.5rem;
-}
-
-#lightbox .exif {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
-  gap: 0.5rem 0.75rem;
-}
-
-#lightbox .exif dt {
-  margin-bottom: 0;
-}
-
-/* Keep a readable measure at high text zoom instead of forcing the
-   heading and Details into two slivers. Icon labels remain accessible. */
-@container page (width < 17rem) {
-  #lightbox .photo-text {
-    grid-column: 1 / -1;
-    padding-inline-end: max(var(--viewer-gutter), env(safe-area-inset-right));
-  }
-
-  #lightbox .lightbox-details-toggle {
-    grid-column: 1 / -1;
-    justify-self: start;
-    margin: 0 0 0.5rem max(var(--viewer-gutter), env(safe-area-inset-left));
-  }
-}
-
-@container page (width < 11rem) {
-  .lightbox-step span {
-    display: none;
-  }
-}
-
-@container page (min-width: 48rem) {
-  #lightbox[open] {
-    grid-template: auto minmax(0, 1fr) / 4rem minmax(0, 1fr) 4rem;
-  }
-
-  .lightbox-toolbar {
-    grid-column: 1 / -1;
-  }
-
-  .lightbox-body {
-    grid-column: 1 / -1;
-  }
-
-  #lightbox .photo-stage {
-    padding-inline: max(4rem, env(safe-area-inset-left))
-      max(4rem, env(safe-area-inset-right));
-  }
-
-  #lightbox .photo-info {
-    --viewer-gutter: 4rem;
-    padding-bottom: env(safe-area-inset-bottom);
-  }
-
-  #lightbox .lightbox-details-toggle {
-    margin-inline-end: max(3.5rem, env(safe-area-inset-right));
-  }
-
-  #lightbox .lightbox-details:not([hidden]):has(.photo-note + .photo-exif) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, min(48%, 33rem));
+@container page (min-width: 72rem) {
+  .photo-feed .photo-spread {
+    grid-template-columns:
+      minmax(0, min(48rem, calc(var(--ratio) * 74svh)))
+      minmax(0, 15rem);
+    justify-content: center;
     align-items: start;
-    gap: 2rem;
+    column-gap: clamp(1.75rem, 3vw, 3rem);
   }
 
-  #lightbox .photo-note + .photo-exif {
-    margin-top: 0;
+  .photo-feed .photo-spread-caption {
+    position: sticky;
+    inset-block-start: 2rem;
+    padding-block-start: 0.375rem;
   }
-
-  .lightbox-steps {
-    display: contents;
-  }
-
-  .lightbox-step span {
-    display: none;
-  }
-
-  .lightbox-step:is(.prev, .next) {
-    z-index: 1;
-    grid-row: 2;
-    align-self: start;
-    justify-self: center;
-    margin-top: min(36dvh, 28rem);
-    border: 1px solid var(--control);
-  }
-
-  .lightbox-step:is(:hover, :focus-visible) {
-    border-color: var(--accent);
-  }
-
-  .lightbox-step.prev {
-    grid-column: 1;
-  }
-
-  .lightbox-step.next {
-    grid-column: 3;
-  }
-}
-
-.lightbox-body[aria-busy="true"] .photo-stage img {
-  opacity: 0.5;
 }

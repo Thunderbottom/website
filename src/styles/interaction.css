@@ -33,17 +33,15 @@
     .heading-anchor
   ):is(:hover, :focus-visible),
 /* Block links: the title carries the underline */
-:is(a.log-row, a.featured, a.project, .post-nav a, .photo-card, .photo-nav a):is(
+:is(a.log-row, a.featured, .entry-nav a, .photo-card):is(
     :hover,
     :focus-visible
   )
   :is(
     .log-title,
     .featured-title,
-    .project-name,
-    .post-nav-title,
-    .photo-title,
-    .photo-nav-title
+    .entry-nav-title,
+    .photo-title
   ) {
   text-decoration-line: underline;
   text-decoration-color: var(--accent);
@@ -69,8 +67,7 @@
 /* Touch targets. On touch devices every control is at least 44px tall; the
    padding is cancelled by an equal negative margin so layout does not move. */
 @media (pointer: coarse) {
-  .band-label a,
-  .head-links a {
+  .band-label a {
     padding: 0.85rem 0.5rem;
     margin: -0.85rem -0.5rem;
   }
@@ -82,10 +79,6 @@
   .toc-link {
     min-block-size: 2.75rem;
     padding-block: 0.6rem;
-  }
-
-  .project-links a {
-    padding-block: 0.75rem;
   }
 
   .heading-anchor {

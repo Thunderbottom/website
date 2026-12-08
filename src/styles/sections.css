@@ -1,0 +1,172 @@
+/* Section pages share the site's text column. Only explicitly wide content
+   (year bands, for example) may also use the margins. */
+main:has(> .section-layout) {
+  padding-block-start: clamp(1.75rem, 4vw, 3.75rem);
+}
+
+.section-layout {
+  row-gap: clamp(1.75rem, 3.5vw, 2.75rem);
+}
+
+.section-layout > .section-head {
+  grid-column: main-start / main-end;
+  display: grid;
+  justify-items: start;
+  gap: 0.75rem;
+}
+
+.section-head > .back {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+}
+
+.section-intro {
+  max-width: 34em;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.section-meta {
+  color: var(--ink-2);
+}
+
+.section-meta:empty,
+.section-controls:empty {
+  display: none;
+}
+
+.section-controls,
+.section-action-group {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.section-controls {
+  gap: 0 1.5rem;
+}
+
+.section-action-group {
+  gap: 0 1rem;
+}
+
+.section-controls :is(a, button, summary) {
+  min-block-size: 2.75rem;
+  padding-block: 0.5rem;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.section-controls :is(a, button) {
+  display: inline-flex;
+  align-items: center;
+}
+
+.section-controls button {
+  border: 0;
+  background: none;
+}
+
+.section-controls :is(summary, button) {
+  cursor: pointer;
+}
+
+.section-controls
+  :is(a, button, summary):is([aria-current], :hover, :focus-visible) {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+.section-layout > .section-body {
+  grid-column: margin-start / side-end;
+  display: grid;
+  grid-template-columns: subgrid;
+  row-gap: clamp(2rem, 4vw, 3.5rem);
+}
+
+.section-body > * {
+  grid-column: main-start / main-end;
+  min-width: 0;
+}
+
+.section-body > :is(.band, .section-wide) {
+  grid-column: margin-start / side-end;
+}
+
+/* Section-specific content in the shared grid. */
+.now-list {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+  padding-block: 0.75rem;
+}
+
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-block-start: 0.15rem;
+  color: var(--ink-2);
+}
+
+.project-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.75rem;
+  padding-block: 0.25rem;
+}
+
+.cv-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1rem 1rem;
+}
+
+.cv-location,
+.cv-skills dt {
+  color: var(--ink-3);
+}
+
+.cv-points {
+  margin-block-start: 0.6rem;
+  padding-inline-start: 1.1rem;
+  max-width: 60ch;
+  color: var(--ink-2);
+}
+
+.cv-points li + li {
+  margin-block-start: 0.4rem;
+}
+
+.cv-skills {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 0.6rem 1rem;
+  padding-block-start: 1rem;
+}
+
+.cv-skills dd {
+  color: var(--ink-2);
+}
+
+@media (max-width: 520px) {
+  .cv-skills {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .cv-skills dd {
+    margin-block-end: 0.7rem;
+  }
+}
+
+@media print {
+  main:has(> .section-layout) {
+    padding-block-start: 0;
+  }
+}

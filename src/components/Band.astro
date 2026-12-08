@@ -1,4 +1,5 @@
 ---
+import IconArrow from "@assets/icons/IconArrow.astro";
 import Link from "@components/Link.astro";
 
 interface Props {
@@ -26,9 +27,7 @@ const { title, count, href, link = "All", class: className } = Astro.props;
     {href && (
       <Link href={href}>
         {`${link} `}
-        <span class="arrow" aria-hidden="true">
-          →
-        </span>
+        <IconArrow class="band-arrow" />
       </Link>
     )}
   </div>

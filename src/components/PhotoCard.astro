@@ -4,55 +4,27 @@ import { photoHref } from "@lib/photo-utils";
 
 interface Props {
   photo: ProcessedPhoto;
-  loading?: "lazy" | "eager";
-  sizes?: string;
+  sizes: string;
   /** A line of camera details under the title (the homepage strip). */
   caption?: string;
 }
 
-const { photo, loading = "lazy", sizes, caption } = Astro.props;
-const { thumbnailImage, fullImage } = photo.images;
+const { photo, sizes, caption } = Astro.props;
+const { thumbnailImage } = photo.images;
 const { width, height } = thumbnailImage.attributes;
 const ar = (Number(width) / Number(height)).toFixed(3);
-const landscape = Number(width) > Number(height);
-// Match the gallery's one- and two-column tracks when auto sizes are unavailable.
-const fallbackSizes = landscape
-  ? `(width >= 72rem) 52rem, min(38rem, calc(100vw - 2rem))`
-  : `(width >= 72rem) 25.5rem, (width >= 40rem) 18.5rem, calc(100vw - 2rem)`;
-const imageSizes =
-  sizes || `${loading === "lazy" ? "auto, " : ""}${fallbackSizes}`;
-// Reuse the detail page's larger candidates for high-DPR gallery landscapes,
-// without changing the smaller downloads or the homepage photo strip.
-const larger =
-  !sizes && landscape
-    ? fullImage.srcSet.values.filter(
-        ({ descriptor }) =>
-          Number.parseInt(descriptor ?? "", 10) > Number(width),
-      )
-    : [];
-const srcset = [
-  thumbnailImage.srcSet.attribute,
-  ...larger.map(({ url, descriptor }) => `${url} ${descriptor}`),
-]
-  .filter(Boolean)
-  .join(", ");
 ---
 
-<div
-  role="listitem"
-  style={`--ar:${ar};--placeholder:${photo.placeholder}`}
-  data-landscape={landscape || undefined}
->
+<div role="listitem" style={`--ar:${ar};--placeholder:${photo.placeholder}`}>
   <a class="photo-card" href={photoHref(photo)}>
     <img
       src={thumbnailImage.src}
-      srcset={srcset}
-      sizes={imageSizes}
-      fetchpriority={loading === "eager" ? "high" : "auto"}
+      srcset={thumbnailImage.srcSet.attribute}
+      sizes={sizes}
       alt={photo.data.alt || photo.data.title}
       width={width}
       height={height}
-      loading={loading}
+      loading="lazy"
       decoding="async"
     />
     <span class="photo-title">{photo.data.title}</span>

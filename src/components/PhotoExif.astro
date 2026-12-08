@@ -1,0 +1,55 @@
+---
+import type { ProcessedPhoto } from "@lib/photo-utils";
+
+interface Props {
+  rows: ProcessedPhoto["exifRows"];
+  detail: boolean;
+}
+
+const { rows, detail } = Astro.props;
+const icons = {
+  camera: "M3 7h4l2-3h6l2 3h4v13H3z M16 13a4 4 0 1 1-8 0 4 4 0 0 1 8 0z",
+  lens: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0z M11 9l-2 2",
+  "focal length": "M3 9V5h4m10 0h4v4m0 6v4h-4m-10 0H3v-4m6-3h6m-3-3v6",
+  aperture:
+    "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z M8 4l6 10m5-7H7m14 7-6-10m1 16-6-10m-5 7h12M3 10l6 10",
+  shutter:
+    "M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0z M10 2h4m-2 4V2m6 5 2-2m-8 5v4l3 2",
+  iso: "M4 19h16M6 15v-3m6 3V8m6 7V4",
+};
+---
+
+{rows.length > 0 && (
+  <dl class="photo-settings" aria-label="Camera settings">
+    {rows.map(({ label, value, href }) => (
+      <div class:list={["photo-setting", { "photo-equipment": href }]}>
+        <dt class="sr-only">{label === "iso" ? "ISO" : label}</dt>
+        <dd>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d={icons[label]} />
+          </svg>
+          {href ? (
+            <a class="link-underline" href={href}>
+              {value}
+            </a>
+          ) : (
+            <span>
+              {label === "iso" && <span aria-hidden="true">ISO </span>}
+              {detail ? value : value.split(" (")[0]}
+            </span>
+          )}
+        </dd>
+      </div>
+    ))}
+  </dl>
+)}

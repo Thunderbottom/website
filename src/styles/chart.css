@@ -243,7 +243,7 @@
 }
 
 .chart-plot:focus-visible {
-  outline-offset: 0.5rem;
+  --focus-ring-offset: 0.5rem;
 }
 
 /* Legend and source ---------------------------------------------------------- */

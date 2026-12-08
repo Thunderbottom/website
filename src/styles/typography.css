@@ -37,15 +37,12 @@ button {
 .site-brand,
 .band-label h2,
 .prose :is(h2, h3, h4, h5, h6),
-.photo-heading,
+.photo-spread-title,
 .featured-title,
-.project-name,
 .log-title,
 .photo-title,
-.post-nav-title,
-.photo-nav-title,
+.entry-nav-title,
 .byline-name,
-.exif-title,
 .chart .chart-title {
   font-family: var(--serif);
   font-weight: var(--w-medium);
@@ -69,8 +66,7 @@ button {
   letter-spacing: var(--track-title);
 }
 
-.post-head .title,
-.photo-heading {
+.post-head .title {
   font-size: var(--text-headline);
   font-weight: var(--w-semibold);
   line-height: var(--lh-tight);
@@ -80,7 +76,8 @@ button {
 /* section */
 .band-label h2,
 .prose h2,
-.featured-title {
+.featured-title,
+.photo-page .photo-spread-title {
   font-size: var(--text-xl);
   font-weight: var(--w-semibold);
   line-height: var(--lh-tight);
@@ -88,8 +85,8 @@ button {
 }
 
 /* item */
-.project-name,
-.log-title {
+.log-title,
+.photo-spread-title {
   font-size: var(--text-item);
   font-weight: var(--w-strong);
   line-height: var(--lh-snug);
@@ -98,10 +95,8 @@ button {
 
 .site-brand,
 .photo-title,
-.post-nav-title,
-.photo-nav-title,
+.entry-nav-title,
 .byline-name,
-.exif-title,
 .prose h3,
 .chart .chart-title {
   font-size: var(--text-lg);
@@ -114,11 +109,6 @@ button {
   font-size: var(--text-md);
   font-weight: var(--w-strong);
   line-height: var(--lh-snug);
-}
-
-/* Arrows belong to the link, not the name: drawn in the grotesque. */
-:is(.project-name, .featured-title, .log-title) .arrow {
-  font-family: var(--sans);
 }
 
 /* Instrument Sans: reading and interface ------------------------------- */
@@ -172,7 +162,7 @@ button {
   }
 }
 
-.page-head .sub,
+.section-intro,
 .quip {
   font-size: var(--text-md);
   line-height: var(--lh-normal);
@@ -180,30 +170,23 @@ button {
 
 .site-nav,
 .skip-link,
-a.tag-link,
-.head-links,
+.section-controls,
 .band-label a,
 .back,
-.more,
-.lightbox-close,
-.lightbox-step,
-.lightbox-details-toggle,
-.post-nav-label,
+.project-links,
+.entry-nav-direction,
 .site-footer,
-.label,
-.meta {
+.label {
   font-size: var(--text-ui);
   line-height: var(--lh-normal);
 }
 
 .log-desc,
-.project-desc,
 .currently dd,
 .now-list,
 .empty,
 .cv-points,
 .cv-skills dd,
-.project-links,
 .message,
 .prose table {
   font-size: var(--text-base);
@@ -217,19 +200,17 @@ a.tag-link,
 /* IBM Plex Mono: metadata ------------------------------------------------- */
 
 .log-date,
-.tag-link span,
+.entry-kind,
 .count,
 .byline-role,
-.page-head .updated,
+.section-meta,
 .eyebrow,
-.project-meta,
 .photo-caption,
 .currently dt,
 .photo-date,
-.exif dt,
+.photo-settings,
 .cv-location,
 .cv-skills dt,
-.lightbox-status,
 .post-cover figcaption,
 .prose figcaption,
 .message-title,
@@ -248,21 +229,15 @@ a.tag-link,
 
 .log-date,
 .eyebrow,
-.project-meta,
 .photo-date,
-.lightbox-status,
-.page-head .updated,
+.photo-settings,
+.section-meta,
 .count,
 .chart-x .chart-axis,
 .chart-y .chart-axis,
 .chart-value,
 .chart-data td {
   font-variant-numeric: tabular-nums;
-}
-
-.exif dd {
-  font-size: var(--text-sm);
-  line-height: var(--lh-snug);
 }
 
 .heading-anchor {
@@ -277,29 +252,9 @@ a.tag-link,
   font-size: var(--text-xs);
 }
 
-.photo-note {
-  font-size: var(--text-lg);
-  line-height: var(--lh-relaxed);
-}
-
-#lightbox .photo-heading {
-  font-size: var(--text-md);
-  line-height: var(--lh-snug);
-}
-
-#lightbox .photo-note {
+.photo-story {
   font-size: var(--text-base);
   line-height: var(--lh-relaxed);
-}
-
-#lightbox .exif-title {
-  font-size: var(--text-base);
-}
-
-@container page (width < 48rem) {
-  .photo-note {
-    font-size: var(--text-md);
-  }
 }
 
 /* Code --------------------------------------------------------------------- */

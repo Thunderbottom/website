@@ -1,0 +1,51 @@
+---
+import { formatDate } from "@lib/date";
+import {
+  itemHref,
+  noteExcerpt,
+  noteHeadline,
+  type WritingItem,
+} from "@lib/writing";
+
+interface Props {
+  items: WritingItem[];
+  showKind?: boolean;
+  summaries?: boolean;
+}
+
+const { items, showKind = false, summaries = false } = Astro.props;
+---
+
+<ul class="entry-list" role="list">
+  {items.map((item) => {
+    const { entry } = item;
+    const note = item.kind === "note" ? item.entry : undefined;
+    const description = !summaries
+      ? undefined
+      : item.kind === "post"
+        ? item.entry.data.description || item.entry.data.summary
+        : item.entry.data.title
+          ? noteExcerpt(item.entry.body, 160)
+          : undefined;
+
+    return (
+      <li>
+        <a class="log-row" href={itemHref(item)}>
+          <time
+            class="log-date"
+            datetime={new Date(entry.data.date).toISOString()}
+          >
+            {formatDate(entry.data.date, "%Y-%m-%d")}
+          </time>
+          <span>
+            <span class="log-title">
+              {note ? noteHeadline(note) : entry.data.title}
+            </span>
+            {showKind && note && <span class="entry-kind">Note</span>}
+            {description && <span class="log-desc">{description}</span>}
+          </span>
+        </a>
+      </li>
+    );
+  })}
+</ul>

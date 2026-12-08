@@ -13,14 +13,13 @@ const tabs = [
 ---
 
 {counts.blog > 0 && counts.notes > 0 && (
-  <nav class="tag-list" aria-label="Kinds of writing">
+  <nav class="section-action-group" aria-label="Kinds of writing">
     {tabs.map((tab) => (
       <a
         href={tab.href}
-        class="tag-link"
         aria-current={tab.key === current ? "page" : undefined}
       >
-        {tab.label} <span>{tab.count}</span>
+        {tab.label} <span class="count">{tab.count}</span>
       </a>
     ))}
   </nav>

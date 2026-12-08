@@ -3,6 +3,7 @@ import { render } from "astro:content";
 import PageLayout from "@layouts/PageLayout.astro";
 import Container from "@components/Container.astro";
 import BackToPrev from "@components/BackToPrev.astro";
+import EntryNav from "@components/EntryNav.astro";
 import Message from "@components/Message.astro";
 import Chart from "@components/Chart.astro";
 import FormattedDate from "@components/FormattedDate.astro";
@@ -71,23 +72,10 @@ const jsonLd = {
       <Content components={{ Message, Chart }} />
     </article>
 
-    {(newer || older) && (
-      <nav class="post-nav" aria-label="More notes">
-        {older ? (
-          <a href={noteHref(older)} rel="prev">
-            <span class="post-nav-label">← Older</span>
-            <span class="post-nav-title">{noteHeadline(older)}</span>
-          </a>
-        ) : (
-          <span />
-        )}
-        {newer && (
-          <a href={noteHref(newer)} rel="next" class="next">
-            <span class="post-nav-label">Newer →</span>
-            <span class="post-nav-title">{noteHeadline(newer)}</span>
-          </a>
-        )}
-      </nav>
-    )}
+    <EntryNav
+      label="More notes"
+      older={older && { href: noteHref(older), title: noteHeadline(older) }}
+      newer={newer && { href: noteHref(newer), title: noteHeadline(newer) }}
+    />
   </Container>
 </PageLayout>

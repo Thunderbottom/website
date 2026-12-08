@@ -1,0 +1,25 @@
+---
+interface Props {
+  direction?: "left" | "right";
+  class?: string;
+}
+
+const { direction = "right", class: className } = Astro.props;
+---
+
+<svg
+  class:list={["icon-arrow", className]}
+  width="16"
+  height="16"
+  viewBox="0 0 16 16"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path
+    d={direction === "left" ? "M13 8H3l4 4M3 8l4-4" : "M3 8h10l-4-4m4 4-4 4"}
+  />
+</svg>

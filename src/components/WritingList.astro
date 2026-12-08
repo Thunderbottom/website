@@ -1,52 +1,40 @@
 ---
-import WritingRow from "@components/WritingRow.astro";
 import Band from "@components/Band.astro";
+import WritingEntries from "@components/WritingEntries.astro";
 import type { WritingItem } from "@lib/writing";
 import { calendarYear } from "@lib/date";
 
 interface Props {
   items: WritingItem[];
-  /** Label notes "note" (for lists that mix notes with posts). */
   showKind?: boolean;
-  /** Notes as one-line links rather than inline. */
-  compact?: boolean;
-  /** Group under year headings (the indexes) or one plain list. */
+  /** Group under year headings (the indexes) or use one plain list. */
   byYear?: boolean;
-  /** Show post descriptions even in a short, ungrouped list. */
   summaries?: boolean;
   empty?: string;
 }
 
 const {
   items,
-  showKind = false,
-  compact = false,
+  showKind,
   byYear = true,
   summaries = byYear,
   empty = "Nothing here yet.",
 } = Astro.props;
-
-const years = Map.groupBy(items, (item) => calendarYear(item.entry.data.date));
-const groups = byYear
-  ? [...years.entries()].sort((a, b) => b[0] - a[0])
-  : [[0, items] as const];
-const row = { showKind, compact, details: summaries };
+const years = byYear
+  ? [...Map.groupBy(items, (item) => calendarYear(item.entry.data.date))].sort(
+      ([a], [b]) => b - a,
+    )
+  : [];
 ---
 
 {items.length === 0 ? (
   <p class="empty">{empty}</p>
+) : byYear ? (
+  years.map(([year, group]) => (
+    <Band title={year} count={group.length}>
+      <WritingEntries items={group} {showKind} {summaries} />
+    </Band>
+  ))
 ) : (
-  groups.map(([year, group]) =>
-    byYear ? (
-      <Band title={year} count={group.length}>
-        <div class="log">
-          {group.map((item) => (
-            <WritingRow {item} {...row} />
-          ))}
-        </div>
-      </Band>
-    ) : (
-      group.map((item) => <WritingRow {item} {...row} />)
-    ),
-  )
+  <WritingEntries {items} {showKind} {summaries} />
 )}

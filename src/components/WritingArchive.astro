@@ -1,9 +1,8 @@
 ---
 // The three writing archives (all, blog, notes) differ only in which items
 // they list and which feed they advertise.
-import PageLayout from "@layouts/PageLayout.astro";
-import Container from "@components/Container.astro";
-import WritingArchiveHeader from "@components/WritingArchiveHeader.astro";
+import SectionLayout from "@layouts/SectionLayout.astro";
+import Link from "@components/Link.astro";
 import WritingList from "@components/WritingList.astro";
 import WritingTabs from "@components/WritingTabs.astro";
 import type { PageConfig } from "@lib/config";
@@ -23,6 +22,7 @@ const counts = {
 };
 const kind = { all: undefined, blog: "post", notes: "note" }[current];
 const items = kind ? all.filter((item) => item.kind === kind) : all;
+const hasTopics = hasWritingTopics(all.map((item) => item.entry));
 const feeds = writingFeeds({
   ...counts,
   blog: current === "notes" ? 0 : counts.blog,
@@ -30,18 +30,23 @@ const feeds = writingFeeds({
 });
 ---
 
-<PageLayout title={TITLE} description={DESCRIPTION}>
-  <Container class="stack">
-    <div class="stack stack-md">
-      <WritingArchiveHeader
-        title={TITLE}
-        description={DESCRIPTION}
-        hasTopics={hasWritingTopics(all.map((item) => item.entry))}
-        {feeds}
-      />
-      <WritingTabs {current} {counts} />
-    </div>
-
-    <WritingList {items} showKind={current === "all"} {empty} />
-  </Container>
-</PageLayout>
+<SectionLayout title={TITLE} description={DESCRIPTION}>
+  <Fragment slot="controls">
+    <WritingTabs {current} {counts} />
+    {(hasTopics || feeds.length > 0) && (
+      <nav class="section-action-group" aria-label="Explore writing">
+        {hasTopics && (
+          <Link href="/tags" underline>
+            Browse by topic
+          </Link>
+        )}
+        {feeds.map((feed) => (
+          <Link href={feed.href} underline>
+            {feeds.length > 1 ? `${feed.label} RSS` : "RSS"}
+          </Link>
+        ))}
+      </nav>
+    )}
+  </Fragment>
+  <WritingList {items} showKind={current === "all"} {empty} />
+</SectionLayout>

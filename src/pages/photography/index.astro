@@ -3,11 +3,9 @@ import PhotoArchive from "@components/PhotoArchive.astro";
 import { getAllPhotos, PHOTOS_PER_PAGE } from "@lib/photo-utils";
 
 const photos = await getAllPhotos();
-const last = Math.max(1, Math.ceil(photos.length / PHOTOS_PER_PAGE));
 ---
 
 <PhotoArchive
   photos={photos.slice(0, PHOTOS_PER_PAGE)}
-  last={last}
-  next={last > 1 ? "/photography/archive/2/" : undefined}
+  next={photos.length > PHOTOS_PER_PAGE ? "/photography/archive/2/" : undefined}
 />

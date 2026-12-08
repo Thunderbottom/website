@@ -28,7 +28,6 @@ const { page, filter } = Astro.props;
 <PhotoArchive
   photos={page.data}
   current={page.currentPage}
-  last={page.lastPage}
   prev={page.url.prev}
   next={page.url.next}
   filter={filter}

@@ -8,8 +8,6 @@ import {
   SITE,
   IMAGE_SETTINGS,
   formatDate,
-  getPhotoGroup,
-  type PhotoGroup,
   HOME,
 } from "@lib/config";
 import { sortByDateDesc } from "@lib/utils";
@@ -28,10 +26,9 @@ const imagesByName = new Map<string, { path: string; image: ImageMetadata }>();
 for (const [path, module] of Object.entries(photoImages)) {
   const name = path.split("/").pop()!.replace(EXTENSION, "");
   if (imagesByName.has(name)) {
-    console.warn(
-      `Two images in src/content/photography/images/ are named "${name}"; using the first.`,
+    throw new Error(
+      `Multiple images in src/content/photography/images/ share the name "${name}". Give each source a unique filename.`,
     );
-    continue;
   }
   imagesByName.set(name, { path, image: module.default });
 }
@@ -61,7 +58,7 @@ export type FacetKind = "camera" | "lens";
 
 /** One labelled line of the photo's details; `href` makes it a filter link. */
 interface ExifRow {
-  label: string;
+  label: FacetKind | "focal length" | "aperture" | "shutter" | "iso";
   value: string;
   href?: string;
 }
@@ -86,11 +83,9 @@ export interface ProcessedPhoto {
   lens?: Facet;
   exifRows: ExifRow[];
   formattedDate: string;
-  group: PhotoGroup;
 }
 
-// Native lazy loading is disabled when scripting is off; cap each document
-// even then. The viewer can still step across the whole selected sequence.
+// Native lazy loading is disabled when scripting is off; cap each document.
 export const PHOTOS_PER_PAGE = 12;
 
 export const photoHref = (photo: { id: string }) => `/photography/${photo.id}/`;
@@ -254,14 +249,13 @@ async function averageColor(source: string): Promise<string> {
 
 async function processPhoto(
   photo: CollectionEntry<"photography">,
-): Promise<ProcessedPhoto | null> {
+): Promise<ProcessedPhoto> {
   const found = imagesByName.get(photo.data.image.replace(EXTENSION, ""));
 
   if (!found) {
-    console.error(
+    throw new Error(
       `Photo "${photo.id}" uses image "${photo.data.image}", but no such file is in src/content/photography/images/ (jpg, jpeg, png, webp, avif or tiff).`,
     );
-    return null;
   }
 
   const images = await generatePhotoImages(found.image);
@@ -284,7 +278,6 @@ async function processPhoto(
     lens,
     exifRows: buildExifRows(exif, camera, lens),
     formattedDate: formatDate(photo.data.date, "%Y-%m-%d"),
-    group: getPhotoGroup(photo.data.date),
   };
 }
 
@@ -300,10 +293,7 @@ export function getAllPhotos(): Promise<ProcessedPhoto[]> {
       "photography",
       ({ data }) => !data.draft,
     );
-    const processed = await Promise.all(
-      sortByDateDesc(entries).map(processPhoto),
-    );
-    return processed.filter((p): p is ProcessedPhoto => p !== null);
+    return Promise.all(sortByDateDesc(entries).map(processPhoto));
   })();
   return allPhotos;
 }
@@ -333,23 +323,6 @@ export const photoCaption = (photo: ProcessedPhoto) =>
   ]
     .filter(Boolean)
     .join(", ");
-
-/** Photos grouped by year, in the order given. */
-export function groupByYear(photos: ProcessedPhoto[]) {
-  const groups = new Map<
-    string,
-    { group: PhotoGroup; photos: ProcessedPhoto[] }
-  >();
-  for (const photo of photos) {
-    const entry = groups.get(photo.group.key) ?? {
-      group: photo.group,
-      photos: [],
-    };
-    entry.photos.push(photo);
-    groups.set(photo.group.key, entry);
-  }
-  return [...groups.values()];
-}
 
 /** The distinct cameras or lenses in a set of photos, with photo counts. */
 export function collectFacets(photos: ProcessedPhoto[], kind: FacetKind) {

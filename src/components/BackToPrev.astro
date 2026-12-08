@@ -1,4 +1,6 @@
 ---
+import IconArrow from "@assets/icons/IconArrow.astro";
+
 interface Props {
   href: string;
 }
@@ -7,5 +9,5 @@ const { href } = Astro.props;
 ---
 
 <a href={href} class="back">
-  ← <slot />
+  <IconArrow direction="left" /> <slot />
 </a>

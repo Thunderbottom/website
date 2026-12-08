@@ -107,8 +107,7 @@
 /* Writing: the newest piece reads like a front-page story. */
 .featured {
   display: block;
-  padding-block: 1.5rem 1.75rem;
-  border-bottom: 1px solid var(--rule);
+  padding-block-start: 0.875rem;
 }
 
 .featured-title {
@@ -124,12 +123,9 @@
   max-width: 34em;
 }
 
-.more {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: 0.75rem;
-  color: var(--ink-2);
+.band-body > .featured + .entry-list {
+  padding-block-start: 0;
+  margin-block-start: 1.75rem;
 }
 
 /* Photos: a strip of uncropped photographs, all one height. On a phone it
@@ -148,8 +144,9 @@
 @media (max-width: 719px) {
   .filmstrip {
     overflow-x: auto;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+    padding-block-end: 0.75rem;
     /* Let the strip run to the screen edges. */
     margin-inline: calc(-1 * var(--pad));
     padding-inline: var(--pad);
@@ -172,36 +169,7 @@
 
 /* Projects: a typographic index, two to a row. */
 .project-index {
-  display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(19rem, 100%), 1fr));
-  gap: 0 2rem;
-  list-style: none;
-}
-
-.project-index > li {
-  display: flex;
-  border-bottom: 1px solid var(--rule);
-}
-
-.project {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  width: 100%;
-  padding-block: 1.25rem 1.5rem;
-}
-
-.project-name {
-  color: var(--ink);
-}
-
-.project-meta {
-  color: var(--ink-3);
-}
-
-.project-desc {
-  color: var(--ink-2);
-  text-wrap: pretty;
 }
 
 /* Now: what is on the desk, one line each. */

@@ -1,0 +1,52 @@
+---
+import PageLayout from "@layouts/PageLayout.astro";
+import BackToPrev from "@components/BackToPrev.astro";
+import Container from "@components/Container.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  pageTitle?: string;
+  pageDescription?: string;
+  back?: { href: string; label: string };
+  class?: string;
+  jsonLd?: Record<string, unknown>;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  pageTitle = title,
+  pageDescription = description,
+  back,
+  class: className,
+  jsonLd,
+  noindex,
+} = Astro.props;
+---
+
+<PageLayout title={pageTitle} description={pageDescription} {jsonLd} {noindex}>
+  <Container
+    class={className ? `section-layout ${className}` : "section-layout"}
+  >
+    <header class="section-head">
+      {back && <BackToPrev href={back.href}>{back.label}</BackToPrev>}
+      <h1 class="title">{title}</h1>
+      {description && <p class="section-intro">{description}</p>}
+      {Astro.slots.has("meta") && (
+        <div class="section-meta">
+          <slot name="meta" />
+        </div>
+      )}
+      {Astro.slots.has("controls") && (
+        <div class="section-controls">
+          <slot name="controls" />
+        </div>
+      )}
+    </header>
+    <div class="section-body">
+      <slot />
+    </div>
+  </Container>
+</PageLayout>

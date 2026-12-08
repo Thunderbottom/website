@@ -4,6 +4,7 @@ import { Image } from "astro:assets";
 import PageLayout from "@layouts/PageLayout.astro";
 import FormattedDate from "@components/FormattedDate.astro";
 import BackToPrev from "@components/BackToPrev.astro";
+import EntryNav from "@components/EntryNav.astro";
 import Message from "@components/Message.astro";
 import Chart from "@components/Chart.astro";
 import TableOfContents from "@components/TableOfContents.astro";
@@ -127,24 +128,11 @@ const components = { Message, Chart };
         <Content components={components} />
       </article>
 
-      {(newer || older) && (
-        <nav class="post-nav" aria-label="More posts">
-          {older ? (
-            <a href={`/blog/${older.id}/`} rel="prev">
-              <span class="post-nav-label">← Older</span>
-              <span class="post-nav-title">{older.data.title}</span>
-            </a>
-          ) : (
-            <span />
-          )}
-          {newer && (
-            <a href={`/blog/${newer.id}/`} rel="next" class="next">
-              <span class="post-nav-label">Newer →</span>
-              <span class="post-nav-title">{newer.data.title}</span>
-            </a>
-          )}
-        </nav>
-      )}
+      <EntryNav
+        label="More posts"
+        older={older && { href: `/blog/${older.id}/`, title: older.data.title }}
+        newer={newer && { href: `/blog/${newer.id}/`, title: newer.data.title }}
+      />
     </div>
   </div>
 </PageLayout>

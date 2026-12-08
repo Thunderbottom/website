@@ -1,0 +1,37 @@
+---
+import IconArrow from "@assets/icons/IconArrow.astro";
+
+interface Entry {
+  title: string;
+  href: string;
+}
+
+interface Props {
+  older?: Entry;
+  newer?: Entry;
+  label: string;
+}
+
+const { older, newer, label } = Astro.props;
+---
+
+{(older || newer) && (
+  <nav class="entry-nav" aria-label={label}>
+    {older && (
+      <a href={older.href} rel="prev">
+        <span class="entry-nav-direction">
+          <IconArrow direction="left" /> Older
+        </span>
+        <span class="entry-nav-title">{older.title}</span>
+      </a>
+    )}
+    {newer && (
+      <a href={newer.href} rel="next">
+        <span class="entry-nav-direction">
+          Newer <IconArrow />
+        </span>
+        <span class="entry-nav-title">{newer.title}</span>
+      </a>
+    )}
+  </nav>
+)}

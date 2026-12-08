@@ -1,9 +1,9 @@
+import { availableParallelism } from "node:os";
 import { defineConfig, fontProviders } from "astro/config";
 import mdx from "@astrojs/mdx";
 import { satteri, satteriHeadingIdsPlugin } from "@astrojs/markdown-satteri";
 import sitemap from "@astrojs/sitemap";
 import astroExpressiveCode from "astro-expressive-code";
-import compressor from "astro-compressor";
 import { sidenotes } from "./src/integrations/sidenotes.mjs";
 import { SITE } from "./site.config.ts";
 
@@ -61,6 +61,12 @@ const FONTS = [
   provider: local,
   options: { variants },
 }));
+
+// Social card rendering is CPU-bound. Cap the default worker pool so it
+// doesn't compete with image processing for every available core.
+const prerenderWorkers = Number(
+  process.env.ASTRO_PRERENDER_WORKERS ?? Math.min(4, availableParallelism()),
+);
 
 export default defineConfig({
   site: SITE.URL,
@@ -140,10 +146,6 @@ export default defineConfig({
     sitemap({
       filter: (page) => !new URL(page).pathname.startsWith("/resume"),
     }),
-    compressor({
-      gzip: true,
-      brotli: true,
-    }),
   ],
 
   vite: {
@@ -154,5 +156,11 @@ export default defineConfig({
 
   build: {
     inlineStylesheets: "never",
+  },
+  experimental: {
+    parallelPrerender:
+      Number.isSafeInteger(prerenderWorkers) && prerenderWorkers > 1
+        ? { workers: prerenderWorkers }
+        : false,
   },
 });
